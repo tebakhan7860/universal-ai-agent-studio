@@ -10,7 +10,6 @@ import {
   Loader2,
   Plus,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { PROVIDER_PRESETS } from "@/lib/llm";
 import type {
@@ -20,6 +19,12 @@ import type {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useToast } from "./ToastProvider";
+import {
+  AnthropicIcon,
+  GeminiSparkleIcon,
+  GroqBoltIcon,
+  OpenAIIcon,
+} from "./BrandIcons";
 
 interface ModelsManagerProps {
   initialModels: ModelConnection[];
@@ -116,7 +121,7 @@ export function ModelsManager({
       toast({
         type: "success",
         title: "Model key encrypted & saved",
-        description: `Stored securely with AES-256-GCM (••••${data.model.api_key_last4 || ""}).`,
+        description: `Stored safely in your encrypted vault (••••${data.model.api_key_last4 || ""}).`,
       });
     } catch (err) {
       toast({
@@ -129,73 +134,91 @@ export function ModelsManager({
     }
   }
 
+  function renderProviderIcon(id: string) {
+    if (id === "gemini") return <GeminiSparkleIcon className="h-5 w-5 shrink-0" />;
+    if (id === "groq") return <GroqBoltIcon className="h-5 w-5 shrink-0" />;
+    if (id === "openai") return <OpenAIIcon className="h-5 w-5 shrink-0" />;
+    return <AnthropicIcon className="h-5 w-5 shrink-0" />;
+  }
+
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <div className="border-b border-slate-200/80 dark:border-white/10 pb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-2">
-          2. Connect Your LLM Model
+      <div className="border-b border-[#FFE4D6] dark:border-white/10 pb-6">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF7ED] dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2">
+          5. Connect Your LLM Model
         </span>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
           Connect Your LLM Model
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-          Connect your favorite AI model easily in a few clicks. Your keys stay safely protected.
+          Pick Gemini, Groq, OpenAI, or another AI provider and verify your key in one click.
         </p>
       </div>
 
       {/* Add New Model Key Form */}
       <form
         onSubmit={handleSave}
-        className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-6 shadow-[0_4px_20px_-4px_rgba(14,165,233,0.06)] space-y-5"
+        className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-6 shadow-[0_10px_32px_-14px_rgba(249,115,22,0.12)] space-y-5"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold flex items-center gap-2">
-            <Plus className="h-4 w-4 text-sky-600" />
+          <h2 className="text-sm font-bold flex items-center gap-2 text-[#1E1B2E] dark:text-white">
+            <Plus className="h-4 w-4 text-orange-500" />
             Add New Model Connection
           </h2>
-          <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-            AES-256-GCM Vault
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            Encrypted Private Vault
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {PROVIDER_PRESETS.map((p) => (
             <button
               key={p.id}
               type="button"
               onClick={() => handleProviderSelect(p.id)}
               className={cn(
-                "text-left rounded-xl border p-3 transition cursor-pointer",
+                "text-left rounded-2xl border p-3.5 transition cursor-pointer flex items-start gap-3",
                 provider === p.id
-                  ? "border-sky-500 bg-sky-50 dark:bg-sky-500/10 ring-1 ring-sky-400/30"
-                  : "border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B]"
+                  ? "border-orange-400 bg-[#FFF7ED] dark:bg-orange-500/10 ring-1 ring-orange-400/30"
+                  : "border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] hover:bg-orange-50/40"
               )}
             >
-              <div className="text-xs font-semibold">{p.label}</div>
-              <span className="mt-1 inline-block rounded bg-sky-100 dark:bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
-                {p.badge}
-              </span>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-[#FFE4D6] shadow-2xs">
+                {renderProviderIcon(p.id)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#1E1B2E] dark:text-white truncate">
+                  {p.label}
+                </div>
+                <span className="mt-1 inline-block rounded-full bg-white border border-[#FFE4D6] px-2 py-0.5 text-[10px] font-semibold text-orange-700">
+                  {p.badge}
+                </span>
+              </div>
             </button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium mb-1">Connection Label</label>
+            <label className="block text-xs font-semibold mb-1 text-slate-700 dark:text-zinc-300">
+              Connection Label
+            </label>
             <input
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B] px-3 py-2 text-xs"
+              className="w-full rounded-xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] px-3 py-2 text-xs"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Model</label>
+            <label className="block text-xs font-semibold mb-1 text-slate-700 dark:text-zinc-300">
+              Model
+            </label>
             <select
               value={modelName}
               onChange={(e) => setModelName(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B] px-3 py-2 text-xs"
+              className="w-full rounded-xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] px-3 py-2 text-xs"
             >
               {preset.models.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -205,7 +228,9 @@ export function ModelsManager({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">API Key *</label>
+            <label className="block text-xs font-semibold mb-1 text-slate-700 dark:text-zinc-300">
+              API Key *
+            </label>
             <div className="relative">
               <KeyRound className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
               <input
@@ -214,7 +239,7 @@ export function ModelsManager({
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="Paste your API key..."
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B] pl-8 pr-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] pl-8 pr-3 py-2 text-xs"
               />
             </div>
           </div>
@@ -226,14 +251,14 @@ export function ModelsManager({
               type="button"
               onClick={handleTest}
               disabled={testing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B] px-3.5 py-2 text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] hover:bg-orange-50 px-3.5 py-2 text-xs font-semibold text-[#1E1B2E] cursor-pointer"
             >
               {testing ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Sparkles className="h-3.5 w-3.5 text-sky-600" />
+                <GeminiSparkleIcon className="h-3.5 w-3.5" />
               )}
-              Test Key
+              Test Connection
             </button>
             {testResult && (
               <span
@@ -255,35 +280,38 @@ export function ModelsManager({
           <button
             type="submit"
             disabled={saving || !apiKey.trim()}
-            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all cursor-pointer disabled:opacity-50"
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Encrypt &amp; Save Key
+            Save Model Key
           </button>
         </div>
       </form>
 
       {/* Saved Connections */}
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-sky-600" />
-          Saved Model Connections ({models.length})
+        <h2 className="text-sm font-bold flex items-center gap-2 text-[#1E1B2E] dark:text-white">
+          <Cpu className="h-4 w-4 text-orange-500" />
+          Connected Models ({models.length})
         </h2>
 
         {models.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/15 bg-white dark:bg-[#111113] p-8 text-center text-xs text-slate-500">
-            No LLM keys saved yet. Add a free Google Gemini or Groq key above.
+          <div className="rounded-2xl border border-dashed border-[#FFE4D6] dark:border-white/15 bg-white dark:bg-[#111113] p-8 text-center text-xs text-slate-500">
+            No model keys saved yet. Add a free Google Gemini or Groq key above.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {models.map((m) => (
               <div
                 key={m.id}
-                className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-4 space-y-2 shadow-2xs"
+                className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-4 space-y-2 shadow-2xs"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold">{m.label}</span>
-                  <span className="rounded-md bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 px-2 py-0.5 text-[10px] font-mono uppercase text-sky-700 dark:text-sky-300">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {renderProviderIcon(m.provider)}
+                    <span className="text-sm font-bold truncate">{m.label}</span>
+                  </div>
+                  <span className="rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FFE4D6] dark:border-orange-500/30 px-2 py-0.5 text-[10px] font-bold uppercase text-orange-700 dark:text-orange-300">
                     {m.provider}
                   </span>
                 </div>
@@ -297,32 +325,34 @@ export function ModelsManager({
         )}
       </div>
 
-      {/* Vector DBs */}
+      {/* Built-in Smart Memory */}
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold flex items-center gap-2">
+        <h2 className="text-sm font-bold flex items-center gap-2 text-[#1E1B2E] dark:text-white">
           <Database className="h-4 w-4 text-emerald-600" />
-          Vector Memory Databases ({initialDatabases.length + 1})
+          Workspace Memory Storage ({initialDatabases.length + 1})
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50/60 dark:bg-sky-500/10 p-4">
+          <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 p-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">Supabase Free Tier (pgvector)</span>
-              <span className="rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">
+              <span className="text-sm font-bold text-[#1E1B2E] dark:text-white">
+                Built-in Smart Memory
+              </span>
+              <span className="rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-0.5 text-[10px] font-bold">
                 Default Active
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
-              768-dim HNSW cosine index with strict per-user Row-Level Security.
+              Automatically stores your synced Drive documents privately for your account.
             </p>
           </div>
           {initialDatabases.map((db) => (
             <div
               key={db.id}
-              className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-4"
+              className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-4"
             >
-              <span className="text-sm font-semibold">{db.label}</span>
+              <span className="text-sm font-bold">{db.label}</span>
               <p className="mt-1 text-xs font-mono text-slate-500">
-                {db.db_type} · table: {db.vector_table_name}
+                {db.db_type} · {db.vector_table_name}
               </p>
             </div>
           ))}

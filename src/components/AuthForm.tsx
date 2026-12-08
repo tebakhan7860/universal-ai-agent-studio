@@ -39,7 +39,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard/welcome`,
             data: {
               full_name: fullName.trim() || undefined,
               company_name: companyName.trim() || undefined,
@@ -62,7 +62,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
               })
               .eq("id", data.user.id);
           }
-          router.push(redirectTo);
+          router.push(mode === "signup" ? "/dashboard/welcome" : redirectTo);
           router.refresh();
         } else {
           setNotice(
@@ -120,14 +120,14 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-[#FAFBFD] dark:bg-[#09090B] bg-grid-pattern text-[#0F172A] dark:text-[#FAFAFA]">
+    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-[#FFFBF9] dark:bg-[#09090B] bg-grid-pattern text-[#1E1B2E] dark:text-[#FAFAFA]">
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(14,165,233,0.12),transparent_70%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(249,115,22,0.14),rgba(236,72,153,0.08),transparent_70%)]"
       />
 
       <div className="relative z-10 w-full max-w-[420px]">
@@ -135,15 +135,15 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           <BrandLogo href="/" />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-7 shadow-sm">
+        <div className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-7 shadow-[0_12px_40px_-12px_rgba(249,115,22,0.12)]">
           <div className="mb-6 text-center">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              {mode === "signup" ? "Create your AgentStudio workspace" : "Welcome back"}
+            <h1 className="text-xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
+              {mode === "signup" ? "Create your workspace" : "Welcome back"}
             </h1>
             <p className="mt-1.5 text-sm text-slate-600 dark:text-zinc-400">
               {mode === "signup"
-                ? "Build department-ready AI agents grounded in your Google Drive."
-                : "Sign in to manage your AI agents, models, and Drive memory."}
+                ? "Organize your files, create smart AI helpers, and connect your channels."
+                : "Sign in to your personal AI Agent Builder workspace."}
             </p>
           </div>
 
@@ -276,7 +276,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/15 transition-all cursor-pointer disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signup" ? "Create Free Account" : "Sign In"}
@@ -287,14 +287,14 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
             {mode === "signup" ? (
               <>
                 Already have an account?{" "}
-                <Link href="/login" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                <Link href="/login" className="font-semibold text-orange-600 dark:text-orange-400 hover:underline">
                   Log in
                 </Link>
               </>
             ) : (
               <>
-                New to AgentStudio?{" "}
-                <Link href="/signup" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                New to AI Agent Builder?{" "}
+                <Link href="/signup" className="font-semibold text-orange-600 dark:text-orange-400 hover:underline">
                   Sign up free
                 </Link>
               </>
@@ -303,7 +303,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
         </div>
 
         <p className="mt-5 text-center text-[11px] text-slate-500 dark:text-zinc-500">
-          Strict per-account RLS isolation · AES-256-GCM encrypted BYOK credentials
+          Private workspace · Your files and keys stay safely under your account
         </p>
       </div>
     </div>

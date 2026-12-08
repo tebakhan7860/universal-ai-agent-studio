@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Bot, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { DashboardAgentGrid } from "@/components/DashboardAgentGrid";
+import { AIBuilderStudio } from "@/components/AIBuilderStudio";
 import type { Agent } from "@/lib/types";
 
 export const metadata = {
-  title: "AI Agents — AgentStudio",
+  title: "AI Agent Builder — AI Agent Builder",
 };
 
 export default async function AgentsDirectoryPage() {
@@ -31,49 +31,30 @@ export default async function AgentsDirectoryPage() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-2">
-            4. AI Agent Builder
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F8] dark:bg-pink-500/10 border border-pink-200 dark:border-pink-500/30 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 dark:text-pink-300 mb-2">
+            2. AI Agent Builder
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
             AI Agent Builder
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-            Select capabilities and merge your knowledge, role, and tone into a smart AI helper.
+            Select capability blocks, set tone &amp; guardrails, and Merge into a smart AI helper.
           </p>
         </div>
 
         <Link
           href="/dashboard/create"
           prefetch={true}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
         >
           <Plus className="h-4 w-4" />
           Merge &amp; Create Helper
         </Link>
       </div>
 
-      {agents.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-10 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 border border-sky-200 text-sky-600">
-            <Bot className="h-6 w-6" />
-          </div>
-          <h2 className="text-lg font-semibold">No AI Agents created yet</h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
-            Launch your first Sales, Support, HR, or Marketing specialist in 3 simple steps.
-          </p>
-          <Link
-            href="/dashboard/create"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            <Plus className="h-4 w-4" />
-            Create Your First AI Agent
-          </Link>
-        </div>
-      ) : (
-        <DashboardAgentGrid initialAgents={agents} />
-      )}
+      <AIBuilderStudio initialAgents={agents} />
     </div>
   );
 }

@@ -247,8 +247,8 @@ export function AdminCommandCenter({
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFBFD] dark:bg-[#09090B] text-slate-900 dark:text-[#FAFAFA]">
-      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/95 border-b border-slate-200/80 dark:border-white/10">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FFFBF9] dark:bg-[#09090B] text-[#1E1B2E] dark:text-[#FAFAFA]">
+      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/95 border-b border-[#FFE4D6] dark:border-white/10">
         <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -325,35 +325,39 @@ export function AdminCommandCenter({
                 </button>
               </div>
               <nav className="space-y-1">
-                <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <Home className="h-4 w-4 text-sky-600" />
+                <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-orange-50 hover:text-orange-700">
+                  <Home className="h-4 w-4 text-orange-500" />
                   Home / Landing Page
                 </Link>
-                <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <LayoutDashboard className="h-4 w-4 text-sky-600" />
-                  1. Overview
+                <Link href="/dashboard/profile" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-pink-50 hover:text-pink-700">
+                  <Users className="h-4 w-4 text-pink-500" />
+                  Profile / Portfolio
                 </Link>
-                <Link href="/dashboard/models" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <Cpu className="h-4 w-4 text-sky-600" />
-                  2. Connect Your LLM Model
+                <Link href="/dashboard/knowledge-base" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-orange-50 hover:text-orange-700">
+                  <Database className="h-4 w-4 text-orange-500" />
+                  1. Knowledge Base
                 </Link>
-                <Link href="/dashboard/knowledge-base" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <Database className="h-4 w-4 text-sky-600" />
-                  3. Knowledge Base
+                <Link href="/dashboard/agents" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-pink-50 hover:text-pink-700">
+                  <Bot className="h-4 w-4 text-pink-500" />
+                  2. AI Agent Builder
                 </Link>
-                <Link href="/dashboard/agents" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <Bot className="h-4 w-4 text-sky-600" />
-                  4. AI Agent Builder
-                </Link>
-                <Link href="/dashboard/channels" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <Share2 className="h-4 w-4 text-sky-600" />
-                  5. Communication Channels
+                <Link href="/dashboard/channels" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-violet-50 hover:text-violet-700">
+                  <Share2 className="h-4 w-4 text-violet-500" />
+                  3. Communication Channel
                 </Link>
                 <Link href="/dashboard/analytics" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <BarChart3 className="h-4 w-4 text-sky-600" />
-                  6. Reports &amp; Analytics
+                  <BarChart3 className="h-4 w-4 text-sky-500" />
+                  4. Reports &amp; Analytics
                 </Link>
-                <Link href="/admin" onClick={() => setDrawerOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-semibold text-sky-700">
+                <Link href="/dashboard/models" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-amber-50 hover:text-amber-700">
+                  <Cpu className="h-4 w-4 text-amber-500" />
+                  5. Connect Your LLM Model
+                </Link>
+                <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-emerald-50 hover:text-emerald-700">
+                  <LayoutDashboard className="h-4 w-4 text-emerald-500" />
+                  6. Overview
+                </Link>
+                <Link href="/admin" onClick={() => setDrawerOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl border border-[#F3E8FF] bg-[#F5F3FF] px-3 py-2.5 text-xs font-semibold text-violet-700">
                   <ShieldCheck className="h-4 w-4" />
                   Admin Panel
                 </Link>

@@ -3,12 +3,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafbfd;
-  --foreground: #0f172a;
+  --background: #fffbf9;
+  --foreground: #1e1b2e;
   --surface: #ffffff;
-  --surface-elevated: #f0f9ff;
-  --border-subtle: #e2e8f0;
-  --accent: #0284c7;
+  --surface-elevated: #faf5f2;
+  --border-subtle: #ffe4d6;
+  --accent: #f97316;
+  --brand-gradient: linear-gradient(135deg, #ff6b4a 0%, #f97316 38%, #ec4899 74%, #8b5cf6 100%);
 }
 
 .dark {
@@ -17,7 +18,7 @@
   --surface: #111113;
   --surface-elevated: #18181b;
   --border-subtle: rgba(255, 255, 255, 0.1);
-  --accent: #0ea5e9;
+  --accent: #f97316;
 }
 
 @theme inline {
@@ -38,11 +39,21 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #ff6b4a 0%, #f97316 38%, #ec4899 74%, #8b5cf6 100%);
+}
+
+.text-brand-gradient {
+  background: linear-gradient(135deg, #ff6b4a 0%, #f97316 38%, #ec4899 74%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .bg-grid-pattern {
   background-size: 44px 44px;
   background-image:
-    linear-gradient(to right, rgba(2, 132, 199, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(2, 132, 199, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(249, 115, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
 }
 
 .dark .bg-grid-pattern {
@@ -63,16 +74,16 @@ body {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(224, 242, 254, 0.45) 25%,
-    rgba(186, 230, 253, 0.7) 50%,
-    rgba(224, 242, 254, 0.45) 75%
+    rgba(255, 237, 213, 0.55) 25%,
+    rgba(243, 232, 255, 0.75) 50%,
+    rgba(255, 237, 213, 0.55) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
 }
 
 input[type="range"] {
-  accent-color: #0284c7;
+  accent-color: #f97316;
 }
 
 ::-webkit-scrollbar {
@@ -83,9 +94,9 @@ input[type="range"] {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(249, 115, 22, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(2, 132, 199, 0.5);
+  background: rgba(236, 72, 153, 0.5);
 }

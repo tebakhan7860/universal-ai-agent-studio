@@ -6,8 +6,12 @@ import {
   Cpu,
   Database,
   FolderGit2,
+  Gift,
   Plus,
+  Puzzle,
   Share2,
+  Sparkles,
+  UserCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardAgentGrid } from "@/components/DashboardAgentGrid";
@@ -56,7 +60,7 @@ export default async function DashboardPage() {
   const showOnboardingStepper = !hasAgent || !hasKey || !hasDrive;
 
   const totalSources = agents.reduce((sum, a) => sum + (a.memory_sources?.length ?? 0), 0);
-  const totalChunks = agents.reduce(
+  const totalSections = agents.reduce(
     (sum, a) =>
       sum + (a.memory_sources?.reduce((s, src) => s + (src.chunk_count || 0), 0) ?? 0),
     0
@@ -65,45 +69,55 @@ export default async function DashboardPage() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-2">
-            1. Overview
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-2">
+            6. Overview
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
             Workspace Overview
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-            Organize your files, create smart AI helpers, and connect your channels.
+            Your workspace summary, setup checklist, active helpers, Extensions, and Perks.
           </p>
         </div>
 
-        <Link
-          href="/dashboard/create"
-          prefetch={true}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
-        >
-          <Plus className="h-4 w-4" />
-          Start Your Journey
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/dashboard/profile"
+            prefetch={true}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFE4D6] bg-white hover:bg-pink-50 px-3.5 py-2.5 text-xs font-semibold text-[#1E1B2E] transition-colors"
+          >
+            <UserCheck className="h-3.5 w-3.5 text-pink-500" />
+            Profile / Portfolio
+          </Link>
+          <Link
+            href="/dashboard/create"
+            prefetch={true}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
+          >
+            <Plus className="h-4 w-4" />
+            Start Your Journey
+          </Link>
+        </div>
       </div>
 
       {/* Guided Onboarding Stepper */}
       {showOnboardingStepper && (
-        <div className="rounded-2xl border border-sky-200 dark:border-sky-500/30 bg-white dark:bg-[#111113] p-6 shadow-2xs space-y-5">
+        <div className="rounded-3xl border border-[#FFE4D6] dark:border-orange-500/30 bg-white dark:bg-[#111113] p-6 shadow-[0_10px_30px_-14px_rgba(249,115,22,0.12)] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Your 3-Step Setup
+              <h2 className="text-base font-bold text-[#1E1B2E] dark:text-white">
+                Setup Progress Checklist
               </h2>
               <p className="text-xs text-slate-600 dark:text-zinc-400">
-                {[hasKey, hasDrive, hasAgent].filter(Boolean).length}/3 steps completed
+                {[hasDrive, hasKey, hasAgent].filter(Boolean).length}/3 steps completed
               </p>
             </div>
             <Link
-              href={!hasKey ? "/dashboard/models" : !hasDrive ? "/dashboard/knowledge-base" : "/dashboard/create"}
+              href={!hasDrive ? "/dashboard/knowledge-base" : !hasKey ? "/dashboard/models" : "/dashboard/agents"}
               prefetch={true}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2 text-xs font-semibold text-white transition-all"
             >
               Next Step
               <ArrowRight className="h-3.5 w-3.5" />
@@ -113,49 +127,49 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {[
               {
-                pill: "Step 1: Connect AI",
-                title: "Connect Your LLM Model",
-                done: hasKey,
-                desc: "Connect your favorite AI model in a few clicks.",
-                href: "/dashboard/models",
-                cta: "Connect Model",
-                external: false,
-              },
-              {
-                pill: "Step 2: Add Files",
-                title: "Knowledge Base",
+                pill: "Step 1: Knowledge Base",
+                title: "Organize Client Files",
                 done: hasDrive,
-                desc: "Keep client files and folders neatly organized.",
+                desc: "Keep client folders & Docs neatly synced.",
                 href: "/api/google/auth?returnTo=/dashboard/knowledge-base",
                 cta: "Connect Google Drive",
                 external: true,
               },
               {
+                pill: "Step 2: Connect AI",
+                title: "Connect Your LLM Model",
+                done: hasKey,
+                desc: "Pick Gemini, Groq, or OpenAI in clicks.",
+                href: "/dashboard/models",
+                cta: "Connect Model",
+                external: false,
+              },
+              {
                 pill: "Step 3: Launch",
                 title: "AI Agent Builder",
                 done: hasAgent,
-                desc: "Merge your files and role into a smart AI helper.",
-                href: "/dashboard/create",
-                cta: "Create AI Helper",
+                desc: "Merge your files and role into a smart helper.",
+                href: "/dashboard/agents",
+                cta: "Open Builder",
                 external: false,
               },
             ].map((step) => (
               <div
                 key={step.pill}
-                className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B] p-4 flex flex-col justify-between gap-3"
+                className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] p-4 flex flex-col justify-between gap-3"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-block rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700">
+                    <span className="inline-block rounded-full border border-[#FFE4D6] bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-bold text-orange-700">
                       {step.pill}
                     </span>
                     {step.done && (
-                      <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
+                      <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
                         ✓ Done
                       </span>
                     )}
                   </div>
-                  <p className="mt-2.5 text-xs font-semibold text-slate-900 dark:text-white">
+                  <p className="mt-2.5 text-xs font-bold text-[#1E1B2E] dark:text-white">
                     {step.title}
                   </p>
                   <p className="mt-1 text-[11px] text-slate-600 dark:text-zinc-400">
@@ -167,7 +181,7 @@ export default async function DashboardPage() {
                   (step.external ? (
                     <a
                       href={step.href}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
                     >
                       {step.cta}
                       <ArrowRight className="h-3 w-3" />
@@ -176,7 +190,7 @@ export default async function DashboardPage() {
                     <Link
                       href={step.href}
                       prefetch={true}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
                     >
                       {step.cta}
                       <ArrowRight className="h-3 w-3" />
@@ -188,23 +202,13 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {/* KPI Strip */}
+      {/* Multi-Color KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Active Helpers", value: agents.length, icon: Bot, href: "/dashboard/agents" },
-          { label: "AI Models", value: models.length, icon: Cpu, href: "/dashboard/models" },
-          {
-            label: "Drive Folders",
-            value: totalSources,
-            icon: FolderGit2,
-            href: "/dashboard/knowledge-base",
-          },
-          {
-            label: "Indexed Sections",
-            value: totalChunks,
-            icon: Database,
-            href: "/dashboard/knowledge-base",
-          },
+          { label: "Active Helpers", value: agents.length, icon: Bot, href: "/dashboard/agents", accent: "bg-[#FDF2F8] text-pink-600 border-pink-200" },
+          { label: "AI Models", value: models.length, icon: Cpu, href: "/dashboard/models", accent: "bg-[#FFF7ED] text-orange-600 border-[#FFE4D6]" },
+          { label: "Drive Folders", value: totalSources, icon: FolderGit2, href: "/dashboard/knowledge-base", accent: "bg-[#F5F3FF] text-violet-600 border-[#F3E8FF]" },
+          { label: "Readable Sections", value: totalSections, icon: Database, href: "/dashboard/knowledge-base", accent: "bg-[#F0F9FF] text-sky-600 border-sky-200" },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
@@ -212,17 +216,17 @@ export default async function DashboardPage() {
               key={stat.label}
               href={stat.href}
               prefetch={true}
-              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-sky-300 transition-colors px-4 py-4 flex items-center justify-between shadow-2xs"
+              className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] hover:border-orange-300 transition-colors px-4 py-4 flex items-center justify-between shadow-2xs"
             >
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   {stat.label}
                 </p>
-                <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+                <p className="mt-1 text-xl font-bold text-[#1E1B2E] dark:text-white">
                   {stat.value}
                 </p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-600">
+              <div className={`flex h-9 w-9 items-center justify-center rounded-xl border ${stat.accent}`}>
                 <Icon className="h-4 w-4" />
               </div>
             </Link>
@@ -230,55 +234,82 @@ export default async function DashboardPage() {
         })}
       </div>
 
-      {/* Quick Module Shortcuts */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {[
-          {
-            title: "Knowledge Base",
-            desc: "Keep client files neatly organized & synced",
-            href: "/dashboard/knowledge-base",
-            icon: Database,
-          },
-          {
-            title: "Communication Channels",
-            desc: "Web Chat, WhatsApp, Telegram & LinkedIn",
-            href: "/dashboard/channels",
-            icon: Share2,
-          },
-          {
-            title: "Reports & Analytics",
-            desc: "View conversations & helpful insights",
-            href: "/dashboard/analytics",
-            icon: BarChart3,
-          },
-        ].map((q) => {
-          const Icon = q.icon;
-          return (
-            <Link
-              key={q.title}
-              href={q.href}
-              prefetch={true}
-              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-sky-300 p-4 flex items-center gap-3 transition-colors shadow-2xs"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600">
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900 dark:text-white">{q.title}</p>
-                <p className="text-[11px] text-slate-600 truncate">{q.desc}</p>
-              </div>
-            </Link>
-          );
-        })}
+      {/* Extensions, Claim Offer & Quick Module Shortcuts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <Link
+          href="/dashboard/channels"
+          prefetch={true}
+          className="rounded-2xl border border-[#FFE4D6] bg-white hover:border-orange-300 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+              <Puzzle className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#1E1B2E]">Extensions</p>
+              <p className="text-[11px] text-slate-500 truncate">6 channel packs ready</p>
+            </div>
+          </div>
+          <span className="rounded-full bg-[#FFF7ED] border border-[#FFE4D6] px-2 py-0.5 text-[10px] font-bold text-orange-700 shrink-0">
+            Open
+          </span>
+        </Link>
+
+        <Link
+          href="/dashboard/create"
+          prefetch={true}
+          className="rounded-2xl border border-pink-200 bg-[#FDF2F8]/50 hover:border-pink-300 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-pink-600 border border-pink-200">
+              <Gift className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#1E1B2E]">Claim Offer</p>
+              <p className="text-[11px] text-slate-600 truncate">Starter helper templates</p>
+            </div>
+          </div>
+          <span className="rounded-full bg-brand-gradient px-2 py-0.5 text-[10px] font-bold text-white shrink-0">
+            Free
+          </span>
+        </Link>
+
+        <Link
+          href="/dashboard/channels"
+          prefetch={true}
+          className="rounded-2xl border border-[#F3E8FF] bg-white hover:border-violet-300 p-4 flex items-center gap-3 transition-colors"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5F3FF] text-violet-600">
+            <Share2 className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-[#1E1B2E]">Channels Snapshot</p>
+            <p className="text-[11px] text-slate-500 truncate">W · T · L · T · X · P ready</p>
+          </div>
+        </Link>
+
+        <Link
+          href="/dashboard/analytics"
+          prefetch={true}
+          className="rounded-2xl border border-sky-200 bg-white hover:border-sky-300 p-4 flex items-center gap-3 transition-colors"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0F9FF] text-sky-600">
+            <BarChart3 className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-[#1E1B2E]">Reports &amp; Analytics</p>
+            <p className="text-[11px] text-slate-500 truncate">Charts &amp; top questions</p>
+          </div>
+        </Link>
       </div>
 
       {/* Active Agents Grid */}
       {agents.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111113] p-10 text-center shadow-2xs">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 border border-sky-200 text-sky-600">
-            <Bot className="h-6 w-6" />
+        <div className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-10 text-center shadow-2xs">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF7ED] border border-[#FFE4D6] text-orange-600">
+            <Sparkles className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-lg font-bold text-[#1E1B2E] dark:text-white">
             No AI Helpers yet
           </h2>
           <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
@@ -287,7 +318,7 @@ export default async function DashboardPage() {
           <Link
             href="/dashboard/create"
             prefetch={true}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-xs"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/15"
           >
             <Plus className="h-4 w-4" />
             Start Your Journey
@@ -296,15 +327,15 @@ export default async function DashboardPage() {
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-sm font-bold text-[#1E1B2E] dark:text-white">
               Your AI Helpers ({agents.length})
             </h2>
             <Link
               href="/dashboard/agents"
               prefetch={true}
-              className="text-xs font-semibold text-sky-600 hover:underline"
+              className="text-xs font-semibold text-orange-600 hover:underline"
             >
-              Open Builder →
+              Open AI Agent Builder →
             </Link>
           </div>
           <DashboardAgentGrid initialAgents={agents} />
