@@ -254,7 +254,7 @@ export function AdminCommandCenter({
       />
 
       {/* Sticky Top Bar with 3-Line Menu & Quick Switcher */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-white/10">
+      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/95 border-b border-zinc-200 dark:border-white/10">
         <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -315,7 +315,7 @@ export function AdminCommandCenter({
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/35"
             onClick={() => setDrawerOpen(false)}
           />
           <div className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#0c0c0f] border-r border-zinc-200 dark:border-white/10 flex flex-col justify-between p-4 shadow-2xl">

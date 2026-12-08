@@ -313,7 +313,7 @@ export function DashboardShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/35"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-72 max-w-[85vw] h-full">{sidebarContent(true)}</div>
@@ -323,7 +323,7 @@ export function DashboardShell({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-md px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 bg-white/95 dark:bg-zinc-950/95 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

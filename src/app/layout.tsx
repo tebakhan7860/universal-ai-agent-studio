@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AgentStudio — Universal BYOK + RAG AI Agent Studio",
+  title: "Universal AI — Agent Studio",
   description:
     "Create, customize, and deploy department-specific AI agents grounded in your own Google Drive memory, powered by your own AI models and PostgreSQL vector database.",
 };
