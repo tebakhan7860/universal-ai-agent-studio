@@ -99,14 +99,14 @@ export function DashboardShell({
     },
     {
       num: "4",
-      label: "Connect LLM Model",
+      label: "Connect Your LLM Model",
       href: "/dashboard/models",
       icon: Cpu,
       active: pathname.startsWith("/dashboard/models"),
     },
     {
       num: "5",
-      label: "Channels",
+      label: "Communication Channels",
       href: "/dashboard/channels",
       icon: Share2,
       active: pathname.startsWith("/dashboard/channels"),
@@ -123,17 +123,16 @@ export function DashboardShell({
   const initials = (fullName || userEmail || "A").slice(0, 2).toUpperCase();
 
   const sidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#0c0c0f] border-r border-slate-200 dark:border-white/10 shadow-[4px_0_24px_-8px_rgba(14,165,233,0.08)]">
+    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#0c0c0f] border-r border-[#FFE4D6] dark:border-white/10 shadow-[4px_0_24px_-8px_rgba(249,115,22,0.06)]">
       <div>
-        {/* Workspace Header */}
-        <div className="flex h-14 items-center justify-between px-4 border-b border-slate-200 dark:border-white/10">
+        <div className="flex h-14 items-center justify-between px-4 border-b border-[#FFE4D6] dark:border-white/10">
           {(!collapsed || isMobile) && <BrandLogo href="/dashboard" size="sm" />}
           {isMobile ? (
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation drawer"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-50 dark:hover:bg-white/10 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-orange-50 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -142,7 +141,7 @@ export function DashboardShell({
               type="button"
               onClick={() => setCollapsed((c) => !c)}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="rounded-lg p-1.5 text-slate-500 hover:text-sky-700 dark:hover:text-white hover:bg-sky-50 dark:hover:bg-white/10 transition cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:text-orange-600 dark:hover:text-white hover:bg-orange-50 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -153,13 +152,13 @@ export function DashboardShell({
           )}
         </div>
 
-        {/* Primary + New Agent Sky Blue Button */}
         <div className="p-3">
           <Link
             href="/dashboard/create"
+            prefetch={true}
             onClick={() => setMobileOpen(false)}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-[0_4px_14px_rgba(2,132,199,0.28)] transition",
+              "flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 text-white font-semibold text-xs shadow-md shadow-orange-500/15 transition-all",
               collapsed && !isMobile ? "h-10 w-10 mx-auto px-0" : "w-full px-3.5 py-2.5"
             )}
             title="New Agent"
@@ -169,7 +168,7 @@ export function DashboardShell({
           </Link>
         </div>
 
-        {/* 6-Item Numbered Navigation */}
+        {/* Exact 6-Item Numbered Navigation */}
         <nav className="px-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -177,13 +176,14 @@ export function DashboardShell({
               <Link
                 key={item.num}
                 href={item.href}
+                prefetch={true}
                 onClick={() => setMobileOpen(false)}
                 title={`${item.num}. ${item.label}`}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition border",
+                  "flex items-center gap-2.5 rounded-2xl px-2.5 py-2 text-xs font-medium transition-colors border",
                   item.active
-                    ? "bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 shadow-2xs"
-                    : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-sky-50/60 dark:hover:bg-white/[0.05]",
+                    ? "bg-gradient-to-r from-orange-50/70 to-purple-50/70 dark:from-orange-500/15 dark:to-purple-500/15 border-orange-200 dark:border-orange-500/30 text-[#1E1B4B] dark:text-white font-semibold"
+                    : "border-transparent text-[#4B5563] dark:text-zinc-400 hover:text-[#1E1B4B] dark:hover:text-white hover:bg-orange-50/40 dark:hover:bg-white/[0.05]",
                   collapsed && !isMobile && "justify-center px-0"
                 )}
               >
@@ -191,15 +191,20 @@ export function DashboardShell({
                   className={cn(
                     "flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold",
                     item.active
-                      ? "bg-sky-600 text-white"
-                      : "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-zinc-400"
+                      ? "bg-sunset-gradient text-white shadow-xs"
+                      : "bg-orange-50 dark:bg-white/10 text-orange-600 dark:text-orange-300"
                   )}
                 >
                   {item.num}
                 </span>
                 {(!collapsed || isMobile) && (
                   <>
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <Icon
+                      className={cn(
+                        "h-3.5 w-3.5 shrink-0",
+                        item.active ? "text-orange-600 dark:text-orange-300" : "text-slate-400"
+                      )}
+                    />
                     <span className="truncate">{item.label}</span>
                   </>
                 )}
@@ -210,10 +215,11 @@ export function DashboardShell({
           {isAdmin && (
             <Link
               href="/admin"
+              prefetch={true}
               onClick={() => setMobileOpen(false)}
               title="Admin Panel"
               className={cn(
-                "mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition",
+                "mt-3 flex items-center justify-between gap-2 rounded-2xl px-3 py-2 text-xs font-semibold border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors",
                 collapsed && !isMobile && "justify-center px-0"
               )}
             >
@@ -222,7 +228,7 @@ export function DashboardShell({
                 {(!collapsed || isMobile) && <span>Admin Panel</span>}
               </span>
               {(!collapsed || isMobile) && (
-                <span className="rounded bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                <span className="rounded bg-sunset-gradient px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                   Admin
                 </span>
               )}
@@ -232,23 +238,23 @@ export function DashboardShell({
       </div>
 
       {/* Bottom Drive Status + Profile Card + Sign Out */}
-      <div className="p-3 space-y-2.5 border-t border-slate-200 dark:border-white/10">
+      <div className="p-3 space-y-2.5 border-t border-[#FFE4D6] dark:border-white/10">
         {(!collapsed || isMobile) && (
-          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#111113] px-3 py-2 flex items-center justify-between gap-2">
+          <div className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#111113] px-3 py-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               {googleConnected ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
               ) : (
-                <HardDrive className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <HardDrive className="h-3.5 w-3.5 text-orange-400 shrink-0" />
               )}
-              <span className="text-[11px] text-slate-600 dark:text-zinc-300 truncate">
+              <span className="text-[11px] text-[#4B5563] dark:text-zinc-300 truncate">
                 {googleConnected ? googleEmail || "Drive Connected" : "Drive Not Linked"}
               </span>
             </div>
             {!googleConnected && (
               <a
                 href={`/api/google/auth?returnTo=${encodeURIComponent(pathname || "/dashboard")}`}
-                className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline shrink-0"
+                className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:underline shrink-0"
               >
                 Connect
               </a>
@@ -258,21 +264,21 @@ export function DashboardShell({
 
         <div
           className={cn(
-            "flex items-center gap-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#111113] p-2.5",
+            "flex items-center gap-2.5 rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#111113] p-2.5",
             collapsed && !isMobile && "flex-col justify-center"
           )}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/20 border border-orange-100 dark:border-orange-500/30 text-xs font-semibold text-orange-600 dark:text-orange-300">
             {initials}
           </div>
 
           {(!collapsed || isMobile) && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+              <p className="text-xs font-semibold text-[#1E1B4B] dark:text-white truncate">
                 {fullName || companyName || userEmail?.split("@")[0] || "Workspace"}
               </p>
               {userEmail && (
-                <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                <p className="text-[10px] text-[#6B7280] dark:text-zinc-400 truncate">
                   {userEmail}
                 </p>
               )}
@@ -284,7 +290,7 @@ export function DashboardShell({
             onClick={handleSignOut}
             disabled={signingOut}
             title="Sign Out"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-rose-50 hover:text-rose-600 text-slate-500 dark:text-zinc-400 transition cursor-pointer disabled:opacity-50"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-rose-50 hover:text-rose-600 text-slate-500 dark:text-zinc-400 transition-colors cursor-pointer disabled:opacity-50"
           >
             {signingOut ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -298,11 +304,11 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex bg-[#FAFBFD] dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden flex bg-[#FFFBF9] dark:bg-[#09090B] text-[#1E1B4B] dark:text-[#FAFAFA]">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={cn(
-          "hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200",
+          "hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-150",
           collapsed ? "w-[74px]" : "w-64"
         )}
       >
@@ -322,14 +328,13 @@ export function DashboardShell({
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 bg-white/95 dark:bg-zinc-950/95 px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9]/95 dark:bg-zinc-950/95 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-slate-700 dark:text-zinc-200 cursor-pointer"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-white/[0.04] text-[#1E1B4B] dark:text-zinc-200 cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -337,16 +342,17 @@ export function DashboardShell({
               <BrandLogo href="/dashboard" size="sm" />
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500">
+            <div className="hidden lg:flex items-center gap-2 text-xs text-[#6B7280]">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 dark:text-zinc-300 hover:bg-sky-50 hover:text-sky-700 transition"
+                prefetch={true}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[#4B5563] dark:text-zinc-300 hover:bg-orange-50 hover:text-orange-600 transition-colors"
               >
                 <Home className="h-3.5 w-3.5" />
                 Landing Page
               </Link>
-              <span className="text-slate-300 dark:text-zinc-700">/</span>
-              <span className="font-semibold text-slate-800 dark:text-white">
+              <span className="text-orange-200 dark:text-zinc-700">/</span>
+              <span className="font-semibold text-[#1E1B4B] dark:text-white">
                 {navItems.find((n) => n.active)?.label || "Workspace"}
               </span>
             </div>
@@ -356,7 +362,8 @@ export function DashboardShell({
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 transition"
+                prefetch={true}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 hover:bg-purple-100 px-3 py-1.5 text-xs font-semibold text-purple-700 dark:text-purple-300 transition-colors"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Admin Panel
@@ -365,7 +372,8 @@ export function DashboardShell({
             <ThemeToggle />
             <Link
               href="/dashboard/create"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition"
+              prefetch={true}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">New Agent</span>
@@ -373,7 +381,6 @@ export function DashboardShell({
           </div>
         </header>
 
-        {/* Global Announcement Banner + Page Content */}
         <div className="relative flex-1 min-w-0">
           {announcement && dismissedBannerId !== announcement.id && (
             <div
@@ -383,7 +390,7 @@ export function DashboardShell({
                   ? "border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200"
                   : announcement.variant === "success"
                   ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"
-                  : "border-sky-200 bg-sky-50 text-sky-800 dark:bg-sky-500/10 dark:text-sky-200"
+                  : "border-orange-200 bg-orange-50 text-orange-800 dark:bg-orange-500/10 dark:text-orange-200"
               )}
             >
               <div className="flex items-center gap-2 font-medium min-w-0">

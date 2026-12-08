@@ -247,14 +247,14 @@ export function AdminCommandCenter({
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-white dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FFFBF9] dark:bg-[#09090B] text-[#1E1B4B] dark:text-[#FAFAFA]">
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/15 via-transparent to-transparent"
+        className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(249,115,22,0.10),rgba(139,92,246,0.06),transparent_70%)]"
       />
 
       {/* Sticky Top Bar with 3-Line Menu & Quick Switcher */}
-      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/95 border-b border-zinc-200 dark:border-white/10">
+      <header className="sticky top-0 z-40 w-full bg-[#FFFBF9]/95 dark:bg-zinc-950/95 border-b border-[#FFE4D6] dark:border-white/10">
         <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -503,7 +503,7 @@ export function AdminCommandCenter({
             <button
               type="submit"
               disabled={savingBanner || !bannerText.trim()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2 text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50"
             >
               {savingBanner ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               Publish

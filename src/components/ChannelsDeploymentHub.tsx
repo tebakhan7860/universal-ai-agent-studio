@@ -193,7 +193,7 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
                   <button
                     type="button"
                     onClick={() => copyText(ch.id, ch.value, ch.copyLabel)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all cursor-pointer"
                   >
                     {isCopied ? (
                       <>

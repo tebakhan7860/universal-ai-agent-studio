@@ -976,7 +976,7 @@ export function AgentBuilderForm({
               type="button"
               disabled={submitting}
               onClick={handleLaunchAgent}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(99,102,241,0.35)] transition cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-orange-500/15 transition-all cursor-pointer disabled:opacity-60"
             >
               {submitting ? (
                 <>

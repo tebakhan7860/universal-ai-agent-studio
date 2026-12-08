@@ -12,7 +12,7 @@ export function BrandLogo({ href = "/", size = "md", className }: BrandLogoProps
     <span className={cn("inline-flex items-center gap-2.5 select-none shrink-0", className)}>
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#0284C7] text-white shadow-sm",
+          "flex shrink-0 items-center justify-center rounded-xl bg-sunset-gradient text-white shadow-md shadow-orange-500/15",
           size === "sm" ? "h-8 w-8" : "h-9 w-9"
         )}
       >
@@ -26,13 +26,13 @@ export function BrandLogo({ href = "/", size = "md", className }: BrandLogoProps
             d="M12 3.5L13.9 10.1L20.5 12L13.9 13.9L12 20.5L10.1 13.9L3.5 12L10.1 10.1L12 3.5Z"
             fill="currentColor"
           />
-          <circle cx="18.5" cy="5.5" r="1.4" fill="#E0F2FE" />
-          <circle cx="5.5" cy="18.5" r="1.2" fill="#E0F2FE" />
+          <circle cx="18.5" cy="5.5" r="1.4" fill="#FFFBF9" />
+          <circle cx="5.5" cy="18.5" r="1.2" fill="#FFFBF9" />
         </svg>
       </span>
       <span
         className={cn(
-          "font-bold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap",
+          "font-bold text-[#1E1B4B] dark:text-white tracking-tight leading-none whitespace-nowrap",
           size === "sm" ? "text-sm" : "text-[16px]"
         )}
       >

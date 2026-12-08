@@ -120,14 +120,14 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-white dark:bg-[#09090B] bg-grid-pattern text-[#0F172A] dark:text-[#FAFAFA]">
+    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-[#FFFBF9] dark:bg-[#09090B] bg-grid-pattern text-[#1E1B4B] dark:text-[#FAFAFA]">
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.12),transparent_65%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(249,115,22,0.12),rgba(139,92,246,0.06),transparent_70%)]"
       />
 
       <div className="relative z-10 w-full max-w-[420px]">
@@ -135,7 +135,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           <BrandLogo href="/" />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-7 shadow-xl">
+        <div className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-7 shadow-[0_12px_40px_-10px_rgba(249,115,22,0.1)]">
           <div className="mb-6 text-center">
             <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
               {mode === "signup" ? "Create your AgentStudio workspace" : "Welcome back"}
@@ -276,7 +276,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition cursor-pointer disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/15 transition-all cursor-pointer disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signup" ? "Create Free Account" : "Sign In"}

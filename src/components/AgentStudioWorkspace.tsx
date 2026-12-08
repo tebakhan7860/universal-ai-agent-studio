@@ -628,7 +628,7 @@ export function AgentStudioWorkspace({
               <button
                 type="submit"
                 disabled={streaming || !input.trim()}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 disabled:opacity-40 text-white transition cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 disabled:opacity-40 text-white transition-all cursor-pointer"
               >
                 {streaming ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

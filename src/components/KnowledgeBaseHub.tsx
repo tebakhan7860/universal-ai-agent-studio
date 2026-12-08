@@ -104,7 +104,7 @@ export function KnowledgeBaseHub({
         {!googleConnected ? (
           <a
             href="/api/google/auth?returnTo=/dashboard/knowledge-base"
-            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
           >
             <HardDrive className="h-4 w-4" />
             Connect Google Drive
