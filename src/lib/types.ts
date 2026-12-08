@@ -133,3 +133,42 @@ export interface RetrievedChunk {
   metadata: Record<string, unknown>;
   similarity: number;
 }
+
+export type LeadStage =
+  | "New"
+  | "Contacted"
+  | "Replied"
+  | "Hot Lead"
+  | "Follow-Up"
+  | "Converted";
+
+export interface LeadMessage {
+  id: string;
+  lead_id: string;
+  user_id: string;
+  direction: "outbound" | "inbound";
+  channel: string;
+  content: string;
+  status: string;
+  agent_id: string | null;
+  created_at: string;
+}
+
+export interface Lead {
+  id: string;
+  user_id: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  company: string | null;
+  requirement: string | null;
+  source: string;
+  stage: LeadStage;
+  ai_paused: boolean;
+  follow_up_at: string | null;
+  last_contacted_at: string | null;
+  assigned_agent_id: string | null;
+  created_at: string;
+  updated_at: string;
+  lead_messages?: LeadMessage[];
+}

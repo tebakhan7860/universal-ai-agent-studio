@@ -18,6 +18,7 @@ import {
   Puzzle,
   Share2,
   UserCheck,
+  Users,
   X,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
@@ -141,6 +142,7 @@ export function LandingNavbar({
                   { label: "AI Agent Builder", href: "/dashboard/agents", icon: Bot, color: "text-pink-500" },
                   { label: "Connect AI Models", href: "/dashboard/models", icon: Cpu, color: "text-amber-500" },
                   { label: "Communication Channels", href: "/dashboard/channels", icon: Share2, color: "text-violet-600" },
+                  { label: "Lead Management", href: "/dashboard/leads", icon: Users, color: "text-rose-500" },
                   { label: "Reports & Analytics", href: "/dashboard/analytics", icon: BarChart3, color: "text-sky-500" },
                 ].map((item) => {
                   const Icon = item.icon;

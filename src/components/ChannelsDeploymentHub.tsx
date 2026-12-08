@@ -51,6 +51,14 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
     webchat: true,
     sharelink: true,
   });
+  const [twoWayAutoReply, setTwoWayAutoReply] = useState<Record<string, boolean>>({
+    whatsapp: true,
+    telegram: true,
+    linkedin: false,
+    x: false,
+    webchat: true,
+    sharelink: true,
+  });
 
   const selectedAgent = agents.find((a) => a.id === selectedAgentId) ?? agents[0];
   const directChatUrl = selectedAgent
@@ -293,7 +301,9 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
                   </div>
                   <div>
                     <p className="text-xs font-bold text-[#1E1B2E]">{ch.title}</p>
-                    <p className="text-[10px] text-slate-500">{ch.badge}</p>
+                    <p className="text-[10px] text-slate-500">
+                      {twoWayAutoReply[ch.id] ? "2-Way AI Active" : "Assisted Copy"}
+                    </p>
                   </div>
                 </button>
               );
@@ -362,6 +372,48 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
               <pre className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#0c0c0f] p-4 text-[11px] font-mono text-slate-700 dark:text-zinc-300 overflow-x-auto">
                 {activeChannel.value}
               </pre>
+
+              {/* 2-Way Outbound AI + Auto-Reply Toggle & Lead Outreach Link */}
+              <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold text-[#1E1B2E]">
+                    Outbound AI Messaging + Auto-Reply:{" "}
+                    <span
+                      className={
+                        twoWayAutoReply[activeChannel.id] ? "text-emerald-600" : "text-amber-600"
+                      }
+                    >
+                      {twoWayAutoReply[activeChannel.id]
+                        ? "Active (2-Way Auto)"
+                        : "Assisted (Copy & Send)"}
+                    </span>
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Use this channel inside Lead Management for AI outreach and 2-way replies.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTwoWayAutoReply((prev) => ({
+                        ...prev,
+                        [activeChannel.id]: !prev[activeChannel.id],
+                      }))
+                    }
+                    className="rounded-xl border border-[#FFE4D6] bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-orange-50 cursor-pointer"
+                  >
+                    Toggle 2-Way
+                  </button>
+                  <Link
+                    href="/dashboard/leads?section=outreach"
+                    prefetch={true}
+                    className="rounded-xl bg-brand-gradient px-3 py-1.5 text-[11px] font-semibold text-white"
+                  >
+                    Open Lead Outreach →
+                  </Link>
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
                 <span className="inline-flex items-center gap-1.5">
