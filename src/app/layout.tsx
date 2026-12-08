@@ -31,7 +31,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col overflow-x-hidden bg-white dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA] selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-200 transition-colors">
+      <body className="min-h-full flex flex-col overflow-x-hidden bg-[#FAFBFD] dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA] selection:bg-sky-500/20 selection:text-sky-700 dark:selection:text-sky-200 transition-colors">
         <ThemeProvider>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>

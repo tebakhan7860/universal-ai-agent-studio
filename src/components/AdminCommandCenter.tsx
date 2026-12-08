@@ -7,11 +7,12 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
   Bot,
   CheckCircle2,
-  FolderGit2,
+  Cpu,
+  Database,
   Home,
-  KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -20,6 +21,7 @@ import {
   MessageSquareText,
   Plus,
   Search,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -329,29 +331,37 @@ export function AdminCommandCenter({
                 </button>
               </div>
               <nav className="space-y-1">
-                <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
-                  <Home className="h-4 w-4 text-indigo-500" />
+                <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <Home className="h-4 w-4 text-sky-600" />
                   Home / Landing Page
                 </Link>
-                <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
-                  <LayoutDashboard className="h-4 w-4 text-indigo-500" />
-                  User Dashboard
+                <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <LayoutDashboard className="h-4 w-4 text-sky-600" />
+                  1. Overview
                 </Link>
-                <Link href="/dashboard/create" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
-                  <Plus className="h-4 w-4 text-emerald-500" />
-                  Create New Agent
+                <Link href="/dashboard/knowledge-base" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <Database className="h-4 w-4 text-sky-600" />
+                  2. Knowledge Base
                 </Link>
-                <Link href="/dashboard?view=drive" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
-                  <FolderGit2 className="h-4 w-4 text-amber-500" />
-                  Drive Memory
+                <Link href="/dashboard/agents" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <Bot className="h-4 w-4 text-sky-600" />
+                  3. AI Agents
                 </Link>
-                <Link href="/dashboard?view=keys" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
-                  <KeyRound className="h-4 w-4 text-violet-500" />
-                  API Keys
+                <Link href="/dashboard/models" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <Cpu className="h-4 w-4 text-sky-600" />
+                  4. Connect LLM Model
                 </Link>
-                <Link href="/admin" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-3 py-2.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+                <Link href="/dashboard/channels" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <Share2 className="h-4 w-4 text-sky-600" />
+                  5. Communication Channels
+                </Link>
+                <Link href="/dashboard/analytics" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <BarChart3 className="h-4 w-4 text-sky-600" />
+                  6. Reports &amp; Analytics
+                </Link>
+                <Link href="/admin" onClick={() => setDrawerOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-semibold text-sky-700">
                   <ShieldCheck className="h-4 w-4" />
-                  Admin Command Center
+                  Admin Panel
                 </Link>
               </nav>
             </div>
@@ -427,7 +437,7 @@ export function AdminCommandCenter({
               label: "Synced Drive Sources",
               value: initialKpis.synced_docs,
               sub: "Indexed Google Drive items",
-              icon: FolderGit2,
+              icon: Database,
             },
             {
               label: "Chat Messages (24h / All)",

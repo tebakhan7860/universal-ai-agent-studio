@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Bot,
   CheckCircle2,
-  FolderGit2,
+  Cpu,
+  Database,
   HardDrive,
   Home,
-  KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -18,7 +19,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  Settings,
+  Share2,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -53,14 +54,11 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null);
-
-  const currentView = searchParams.get("view") || "agents";
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -76,51 +74,66 @@ export function DashboardShell({
 
   const navItems = [
     {
-      label: "User Dashboard",
+      num: "1",
+      label: "Overview",
       href: "/dashboard",
       icon: LayoutDashboard,
-      active: pathname === "/dashboard" && currentView === "agents",
+      active: pathname === "/dashboard",
     },
     {
-      label: "Create New Agent",
-      href: "/dashboard/create",
-      icon: Plus,
-      active: pathname === "/dashboard/create",
+      num: "2",
+      label: "Knowledge Base",
+      href: "/dashboard/knowledge-base",
+      icon: Database,
+      active: pathname.startsWith("/dashboard/knowledge-base"),
     },
     {
-      label: "Drive Memory",
-      href: "/dashboard?view=drive",
-      icon: FolderGit2,
-      active: pathname === "/dashboard" && currentView === "drive",
+      num: "3",
+      label: "AI Agents",
+      href: "/dashboard/agents",
+      icon: Bot,
+      active:
+        pathname.startsWith("/dashboard/agents") ||
+        pathname.startsWith("/dashboard/agent/") ||
+        pathname.startsWith("/dashboard/create"),
     },
     {
-      label: "API Keys",
-      href: "/dashboard?view=keys",
-      icon: KeyRound,
-      active: pathname === "/dashboard" && currentView === "keys",
+      num: "4",
+      label: "Connect LLM Model",
+      href: "/dashboard/models",
+      icon: Cpu,
+      active: pathname.startsWith("/dashboard/models"),
     },
     {
-      label: "Settings",
-      href: "/dashboard?view=settings",
-      icon: Settings,
-      active: pathname === "/dashboard" && currentView === "settings",
+      num: "5",
+      label: "Channels",
+      href: "/dashboard/channels",
+      icon: Share2,
+      active: pathname.startsWith("/dashboard/channels"),
+    },
+    {
+      num: "6",
+      label: "Reports & Analytics",
+      href: "/dashboard/analytics",
+      icon: BarChart3,
+      active: pathname.startsWith("/dashboard/analytics"),
     },
   ];
 
   const initials = (fullName || userEmail || "A").slice(0, 2).toUpperCase();
 
   const sidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#0c0c0f] border-r border-zinc-200 dark:border-white/10">
+    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#0c0c0f] border-r border-slate-200 dark:border-white/10 shadow-[4px_0_24px_-8px_rgba(14,165,233,0.08)]">
       <div>
         {/* Workspace Header */}
-        <div className="flex h-14 items-center justify-between px-4 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex h-14 items-center justify-between px-4 border-b border-slate-200 dark:border-white/10">
           {(!collapsed || isMobile) && <BrandLogo href="/dashboard" size="sm" />}
           {isMobile ? (
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation drawer"
-              className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-50 dark:hover:bg-white/10 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -129,7 +142,7 @@ export function DashboardShell({
               type="button"
               onClick={() => setCollapsed((c) => !c)}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="rounded-lg p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:text-sky-700 dark:hover:text-white hover:bg-sky-50 dark:hover:bg-white/10 transition cursor-pointer"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -140,55 +153,56 @@ export function DashboardShell({
           )}
         </div>
 
-        {/* Primary + New Agent Gradient Button */}
+        {/* Primary + New Agent Sky Blue Button */}
         <div className="p-3">
           <Link
             href="/dashboard/create"
             onClick={() => setMobileOpen(false)}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white font-semibold text-xs shadow-[0_0_20px_rgba(99,102,241,0.3)] transition",
+              "flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-[0_4px_14px_rgba(2,132,199,0.28)] transition",
               collapsed && !isMobile ? "h-10 w-10 mx-auto px-0" : "w-full px-3.5 py-2.5"
             )}
             title="New Agent"
           >
-            <Bot className="h-4 w-4 shrink-0" />
-            {(!collapsed || isMobile) && <span>+ New Agent</span>}
+            <Plus className="h-4 w-4 shrink-0" />
+            {(!collapsed || isMobile) && <span>New Agent</span>}
           </Link>
         </div>
 
-        {/* Nav Links */}
+        {/* 6-Item Numbered Navigation */}
         <nav className="px-3 space-y-1">
-          <Link
-            href="/"
-            onClick={() => setMobileOpen(false)}
-            title="Home / Landing Page"
-            className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.05] transition",
-              collapsed && !isMobile && "justify-center px-0"
-            )}
-          >
-            <Home className="h-4 w-4 shrink-0" />
-            {(!collapsed || isMobile) && <span>Home / Landing Page</span>}
-          </Link>
-
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <Link
-                key={item.label}
+                key={item.num}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                title={item.label}
+                title={`${item.num}. ${item.label}`}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition",
+                  "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition border",
                   item.active
-                    ? "bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.05] border border-transparent",
+                    ? "bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 shadow-2xs"
+                    : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-sky-50/60 dark:hover:bg-white/[0.05]",
                   collapsed && !isMobile && "justify-center px-0"
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {(!collapsed || isMobile) && <span>{item.label}</span>}
+                <span
+                  className={cn(
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold",
+                    item.active
+                      ? "bg-sky-600 text-white"
+                      : "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-zinc-400"
+                  )}
+                >
+                  {item.num}
+                </span>
+                {(!collapsed || isMobile) && (
+                  <>
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
               </Link>
             );
           })}
@@ -197,18 +211,18 @@ export function DashboardShell({
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              title="Admin Command Center"
+              title="Admin Panel"
               className={cn(
-                "mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition",
+                "mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition",
                 collapsed && !isMobile && "justify-center px-0"
               )}
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
-                {(!collapsed || isMobile) && <span>Admin Command Center</span>}
+                {(!collapsed || isMobile) && <span>Admin Panel</span>}
               </span>
               {(!collapsed || isMobile) && (
-                <span className="rounded bg-indigo-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                <span className="rounded bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                   Admin
                 </span>
               )}
@@ -218,23 +232,23 @@ export function DashboardShell({
       </div>
 
       {/* Bottom Drive Status + Profile Card + Sign Out */}
-      <div className="p-3 space-y-2.5 border-t border-zinc-200 dark:border-white/10">
+      <div className="p-3 space-y-2.5 border-t border-slate-200 dark:border-white/10">
         {(!collapsed || isMobile) && (
-          <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113] px-3 py-2 flex items-center justify-between gap-2">
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#111113] px-3 py-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               {googleConnected ? (
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
               ) : (
-                <HardDrive className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                <HardDrive className="h-3.5 w-3.5 text-slate-400 shrink-0" />
               )}
-              <span className="text-[11px] text-zinc-600 dark:text-zinc-300 truncate">
+              <span className="text-[11px] text-slate-600 dark:text-zinc-300 truncate">
                 {googleConnected ? googleEmail || "Drive Connected" : "Drive Not Linked"}
               </span>
             </div>
             {!googleConnected && (
               <a
                 href={`/api/google/auth?returnTo=${encodeURIComponent(pathname || "/dashboard")}`}
-                className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline shrink-0"
+                className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline shrink-0"
               >
                 Connect
               </a>
@@ -244,21 +258,21 @@ export function DashboardShell({
 
         <div
           className={cn(
-            "flex items-center gap-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113] p-2.5",
+            "flex items-center gap-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#111113] p-2.5",
             collapsed && !isMobile && "flex-col justify-center"
           )}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-indigo-500/30 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300">
             {initials}
           </div>
 
           {(!collapsed || isMobile) && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-zinc-900 dark:text-white truncate">
+              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                 {fullName || companyName || userEmail?.split("@")[0] || "Workspace"}
               </p>
               {userEmail && (
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
                   {userEmail}
                 </p>
               )}
@@ -270,7 +284,7 @@ export function DashboardShell({
             onClick={handleSignOut}
             disabled={signingOut}
             title="Sign Out"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-rose-500/10 hover:text-rose-500 text-zinc-500 dark:text-zinc-400 transition cursor-pointer disabled:opacity-50"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-rose-50 hover:text-rose-600 text-slate-500 dark:text-zinc-400 transition cursor-pointer disabled:opacity-50"
           >
             {signingOut ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -284,12 +298,12 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex bg-white dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden flex bg-[#FAFBFD] dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA]">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={cn(
           "hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200",
-          collapsed ? "w-[72px]" : "w-64"
+          collapsed ? "w-[74px]" : "w-64"
         )}
       >
         {sidebarContent(false)}
@@ -299,7 +313,7 @@ export function DashboardShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-72 max-w-[85vw] h-full">{sidebarContent(true)}</div>
@@ -308,14 +322,14 @@ export function DashboardShell({
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Universal Top Bar (3-Line Menu on <lg + Quick Switcher on Desktop) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-200 dark:border-white/10 bg-white/85 dark:bg-zinc-950/80 backdrop-blur-md px-4 sm:px-6">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-md px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-slate-700 dark:text-zinc-200 cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -323,66 +337,35 @@ export function DashboardShell({
               <BrandLogo href="/dashboard" size="sm" />
             </div>
 
-            {/* Desktop Quick-Switcher Links */}
-            <nav className="hidden lg:flex items-center gap-1 text-xs font-medium">
+            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 dark:text-zinc-300 hover:bg-sky-50 hover:text-sky-700 transition"
               >
                 <Home className="h-3.5 w-3.5" />
-                Home
+                Landing Page
               </Link>
-              <Link
-                href="/dashboard"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
-                  pathname === "/dashboard" && currentView === "agents"
-                    ? "bg-slate-100 dark:bg-white/10 text-slate-950 dark:text-white"
-                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
-                )}
-              >
-                <LayoutDashboard className="h-3.5 w-3.5 text-indigo-600" />
-                User Panel
-              </Link>
-              <Link
-                href="/dashboard?view=drive"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
-                  currentView === "drive"
-                    ? "bg-slate-100 dark:bg-white/10 text-slate-950 dark:text-white"
-                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
-                )}
-              >
-                <FolderGit2 className="h-3.5 w-3.5" />
-                Drive Memory
-              </Link>
-              <Link
-                href="/dashboard?view=keys"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
-                  currentView === "keys"
-                    ? "bg-slate-100 dark:bg-white/10 text-slate-950 dark:text-white"
-                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
-                )}
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-                API Keys
-              </Link>
+              <span className="text-slate-300 dark:text-zinc-700">/</span>
+              <span className="font-semibold text-slate-800 dark:text-white">
+                {navItems.find((n) => n.active)?.label || "Workspace"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1.5 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 transition"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Admin Panel
               </Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
+            )}
             <ThemeToggle />
             <Link
               href="/dashboard/create"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">New Agent</span>
@@ -390,21 +373,17 @@ export function DashboardShell({
           </div>
         </header>
 
-        {/* Subtle Top Spotlight Glow + Global Announcement */}
+        {/* Global Announcement Banner + Page Content */}
         <div className="relative flex-1 min-w-0">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/12 via-transparent to-transparent"
-          />
           {announcement && dismissedBannerId !== announcement.id && (
             <div
               className={cn(
                 "relative z-20 border-b px-4 py-2.5 text-xs flex items-center justify-between gap-3",
                 announcement.variant === "warning"
-                  ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+                  ? "border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200"
                   : announcement.variant === "success"
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                  : "border-indigo-500/25 bg-indigo-500/10 text-indigo-800 dark:text-indigo-200"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"
+                  : "border-sky-200 bg-sky-50 text-sky-800 dark:bg-sky-500/10 dark:text-sky-200"
               )}
             >
               <div className="flex items-center gap-2 font-medium min-w-0">

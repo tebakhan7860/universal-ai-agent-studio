@@ -5,15 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  FolderGit2,
+  BarChart3,
+  Bot,
+  Cpu,
+  Database,
   Home,
-  KeyRound,
   LayoutDashboard,
   Loader2,
   LogIn,
   LogOut,
   Menu,
   Plus,
+  Share2,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -58,7 +61,7 @@ export function LandingNavbar({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.09] text-slate-800 dark:text-zinc-200 transition cursor-pointer shadow-xs"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-sky-50 dark:hover:bg-white/[0.09] text-slate-700 dark:text-zinc-200 transition cursor-pointer shadow-2xs"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -66,13 +69,13 @@ export function LandingNavbar({
           </div>
 
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-zinc-400">
-            <a href="#live-demo" className="hover:text-slate-950 dark:hover:text-white transition">
-              Live Showcase
+            <a href="#live-demo" className="hover:text-sky-700 dark:hover:text-white transition">
+              6-Module Showcase
             </a>
-            <a href="#features" className="hover:text-slate-950 dark:hover:text-white transition">
-              Features
+            <a href="#features" className="hover:text-sky-700 dark:hover:text-white transition">
+              Architecture
             </a>
-            <a href="#security" className="hover:text-slate-950 dark:hover:text-white transition">
+            <a href="#security" className="hover:text-sky-700 dark:hover:text-white transition">
               Security
             </a>
           </nav>
@@ -82,15 +85,15 @@ export function LandingNavbar({
 
             <Link
               href="/dashboard"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-50 dark:hover:bg-white/[0.08] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-zinc-200 shadow-xs transition"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-sky-50 hover:border-sky-200 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-zinc-200 shadow-2xs transition"
             >
-              <LayoutDashboard className="h-3.5 w-3.5 text-indigo-600" />
+              <LayoutDashboard className="h-3.5 w-3.5 text-sky-600" />
               User Panel
             </Link>
 
             <Link
               href="/admin"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 px-3 py-2 text-xs font-semibold text-sky-700 dark:text-sky-300 transition"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Admin Panel
@@ -99,7 +102,7 @@ export function LandingNavbar({
             {isAuthenticated ? (
               <Link
                 href="/dashboard/create"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(2,132,199,0.28)] transition"
               >
                 <Plus className="h-3.5 w-3.5" />
                 New Agent
@@ -108,13 +111,13 @@ export function LandingNavbar({
               <>
                 <Link
                   href="/login"
-                  className="hidden sm:inline-flex rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-100 dark:hover:bg-white/[0.08] px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition"
+                  className="hidden sm:inline-flex rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 transition"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(2,132,199,0.28)] transition"
                 >
                   Start Free
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -129,18 +132,18 @@ export function LandingNavbar({
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#0c0c0f] border-r border-zinc-200 dark:border-white/10 flex flex-col justify-between p-4 shadow-2xl">
+          <div className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#0c0c0f] border-r border-slate-200 dark:border-white/10 flex flex-col justify-between p-4 shadow-2xl">
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-white/10">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
                 <BrandLogo href="/" size="sm" />
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close navigation menu"
-                  className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-50 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -150,75 +153,64 @@ export function LandingNavbar({
                 <Link
                   href="/"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-sky-50 hover:text-sky-700"
                 >
-                  <Home className="h-4 w-4 text-indigo-500" />
+                  <Home className="h-4 w-4 text-sky-600" />
                   Home / Landing Page
                 </Link>
 
-                <Link
-                  href="/dashboard"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-                >
-                  <LayoutDashboard className="h-4 w-4 text-indigo-500" />
-                  User Dashboard
-                </Link>
-
-                <Link
-                  href="/dashboard/create"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-                >
-                  <Plus className="h-4 w-4 text-emerald-500" />
-                  Create New Agent
-                </Link>
-
-                <Link
-                  href="/dashboard?view=drive"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-                >
-                  <FolderGit2 className="h-4 w-4 text-amber-500" />
-                  Drive Memory
-                </Link>
-
-                <Link
-                  href="/dashboard?view=keys"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-                >
-                  <KeyRound className="h-4 w-4 text-violet-500" />
-                  API Keys
-                </Link>
+                {[
+                  { num: "1", label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+                  { num: "2", label: "Knowledge Base", href: "/dashboard/knowledge-base", icon: Database },
+                  { num: "3", label: "AI Agents", href: "/dashboard/agents", icon: Bot },
+                  { num: "4", label: "Connect LLM Model", href: "/dashboard/models", icon: Cpu },
+                  { num: "5", label: "Communication Channels", href: "/dashboard/channels", icon: Share2 },
+                  { num: "6", label: "Reports & Analytics", href: "/dashboard/analytics", icon: BarChart3 },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.num}
+                      href={item.href}
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-sky-50 hover:text-sky-700"
+                    >
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 text-[10px] font-bold text-sky-700">
+                        {item.num}
+                      </span>
+                      <Icon className="h-3.5 w-3.5 text-sky-600" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
 
                 <Link
                   href="/admin"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50 dark:bg-indigo-500/10 px-3 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/15"
+                  className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 px-3 py-2.5 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100"
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex items-center gap-2.5">
                     <ShieldCheck className="h-4 w-4" />
-                    Admin Command Center
+                    Admin Panel
                   </span>
-                  <span className="rounded bg-indigo-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                  <span className="rounded bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                     {isAdmin ? "Admin" : "Console"}
                   </span>
                 </Link>
               </nav>
             </div>
 
-            <div className="pt-3 border-t border-zinc-200 dark:border-white/10 space-y-2">
+            <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2">
               {isAuthenticated ? (
                 <>
                   {userEmail && (
-                    <p className="px-2 text-[11px] text-zinc-500 truncate">{userEmail}</p>
+                    <p className="px-2 text-[11px] text-slate-500 truncate">{userEmail}</p>
                   )}
                   <button
                     type="button"
                     onClick={handleSignOut}
                     disabled={signingOut}
-                    className="w-full flex items-center gap-2.5 rounded-xl border border-zinc-200 dark:border-white/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
                   >
                     {signingOut ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -233,7 +225,7 @@ export function LandingNavbar({
                   <Link
                     href="/login"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 dark:border-white/10 px-3 py-2 text-xs font-medium"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     Log in
@@ -241,7 +233,7 @@ export function LandingNavbar({
                   <Link
                     href="/signup"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-3 py-2 text-xs font-semibold text-white"
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white"
                   >
                     Start Free
                   </Link>

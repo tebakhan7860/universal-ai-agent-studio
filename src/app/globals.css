@@ -3,12 +3,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
+  --background: #fafbfd;
   --foreground: #0f172a;
-  --surface: #f8fafc;
-  --surface-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-elevated: #f0f9ff;
   --border-subtle: #e2e8f0;
-  --accent: #4f46e5;
+  --accent: #0284c7;
 }
 
 .dark {
@@ -17,7 +17,7 @@
   --surface: #111113;
   --surface-elevated: #18181b;
   --border-subtle: rgba(255, 255, 255, 0.1);
-  --accent: #6366f1;
+  --accent: #0ea5e9;
 }
 
 @theme inline {
@@ -38,12 +38,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle architectural grid */
 .bg-grid-pattern {
   background-size: 44px 44px;
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(2, 132, 199, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.045) 1px, transparent 1px);
 }
 
 .dark .bg-grid-pattern {
@@ -64,16 +63,16 @@ body {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(148, 163, 184, 0.12) 25%,
-    rgba(148, 163, 184, 0.24) 50%,
-    rgba(148, 163, 184, 0.12) 75%
+    rgba(186, 230, 253, 0.25) 25%,
+    rgba(186, 230, 253, 0.5) 50%,
+    rgba(186, 230, 253, 0.25) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
 }
 
 input[type="range"] {
-  accent-color: #4f46e5;
+  accent-color: #0284c7;
 }
 
 ::-webkit-scrollbar {
@@ -84,9 +83,9 @@ input[type="range"] {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.3);
+  background: rgba(100, 116, 139, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.5);
+  background: rgba(2, 132, 199, 0.45);
 }

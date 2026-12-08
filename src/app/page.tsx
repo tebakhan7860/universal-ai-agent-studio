@@ -39,11 +39,11 @@ export default async function LandingPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-white dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA] overflow-x-hidden">
-      {/* Subtle radial top-spotlight glow */}
+    <div className="relative min-h-screen flex flex-col bg-[#FAFBFD] dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA] overflow-x-hidden">
+      {/* Subtle sky-blue top spotlight glow */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/10 via-transparent to-transparent"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-400/12 via-transparent to-transparent"
       />
 
       <LandingNavbar
@@ -53,18 +53,18 @@ export default async function LandingPage() {
       />
 
       <main className="relative z-10 flex-1">
-        {/* Hero Section + All-in-One Live Product Showcase */}
+        {/* Hero Section + All-in-One 6-Module Showcase */}
         <section className="relative bg-grid-pattern border-b border-slate-200 dark:border-white/10">
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pt-16 sm:pb-24">
             <div className="mx-auto max-w-3xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50 dark:bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300 mb-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 dark:border-sky-500/25 bg-sky-50 dark:bg-sky-500/10 px-3.5 py-1 text-xs font-semibold text-sky-700 dark:text-sky-300 mb-5">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 Free-Tier Multi-Tenant AI Studio • BYOM + Google Drive RAG
               </div>
 
               <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA] leading-[1.07]">
                 Department AI agents grounded in{" "}
-                <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
                   your own Google Drive
                 </span>
               </h1>
@@ -72,7 +72,7 @@ export default async function LandingPage() {
               <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-[#A1A1AA] leading-relaxed max-w-2xl mx-auto">
                 Build warm, human-like AI specialists for Sales, CX Support, HR, and Marketing.
                 Bring your own Gemini, Groq, or OpenAI key, sync department Drive folders into{" "}
-                <code className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10">
+                <code className="text-xs font-mono px-1.5 py-0.5 rounded bg-sky-50 dark:bg-white/10 border border-sky-200 dark:border-white/10 text-sky-800 dark:text-sky-200">
                   pgvector
                 </code>
                 , and get strictly verified answers with clickable citations.
@@ -82,24 +82,24 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href={isAuthenticated ? "/dashboard/create" : "/signup"}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(2,132,199,0.3)] transition"
                 >
                   {isAuthenticated ? "Create New Agent" : "Sign Up Free"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:bg-slate-50 dark:hover:bg-[#18181B] px-5 py-3 text-sm font-semibold text-slate-800 dark:text-zinc-200 shadow-xs transition"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:bg-sky-50 hover:border-sky-200 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-zinc-200 shadow-2xs transition"
                 >
-                  <LayoutDashboard className="h-4 w-4 text-indigo-600" />
+                  <LayoutDashboard className="h-4 w-4 text-sky-600" />
                   Open User Dashboard
                 </Link>
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 px-4 py-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300 transition"
+                  className="inline-flex items-center gap-2 rounded-xl border border-sky-200 dark:border-sky-500/25 bg-sky-50 dark:bg-indigo-500/10 hover:bg-sky-100 px-4 py-3 text-sm font-semibold text-sky-700 dark:text-sky-300 transition"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                  Open Admin Panel
+                  Admin Panel
                 </Link>
               </div>
 

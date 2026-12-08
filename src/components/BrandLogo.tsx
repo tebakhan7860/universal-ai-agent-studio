@@ -12,7 +12,7 @@ export function BrandLogo({ href = "/", size = "md", className }: BrandLogoProps
     <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
       <span
         className={cn(
-          "relative flex items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_0_22px_rgba(99,102,241,0.45)] ring-1 ring-white/25",
+          "relative flex items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-[0_4px_14px_rgba(2,132,199,0.3)] ring-1 ring-sky-400/40",
           size === "sm" ? "h-7 w-7" : "h-8 w-8"
         )}
       >
@@ -35,13 +35,13 @@ export function BrandLogo({ href = "/", size = "md", className }: BrandLogoProps
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-semibold tracking-tight text-zinc-950 dark:text-white",
+            "font-semibold tracking-tight text-slate-900 dark:text-white",
             size === "sm" ? "text-sm" : "text-[15px]"
           )}
         >
           AgentStudio
         </span>
-        <span className="text-[10px] font-medium tracking-wide text-zinc-500 dark:text-zinc-400">
+        <span className="text-[10px] font-medium tracking-wide text-sky-600 dark:text-sky-400">
           BYOM + Drive RAG
         </span>
       </span>
