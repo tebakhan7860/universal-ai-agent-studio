@@ -76,7 +76,7 @@ export function DashboardAgentGrid({ initialAgents }: DashboardAgentGridProps) {
         return (
           <div
             key={agent.id}
-            className="flex flex-col justify-between bg-white dark:bg-[#111113] border border-[#FFE4D6] dark:border-white/10 hover:border-orange-300 dark:hover:border-orange-500/40 transition-colors rounded-3xl p-5 shadow-[0_8px_28px_-8px_rgba(249,115,22,0.06)]"
+            className="flex flex-col justify-between bg-white dark:bg-[#111113] border border-slate-200/80 dark:border-white/10 hover:border-sky-300 dark:hover:border-sky-500/40 transition-colors rounded-2xl p-5 shadow-2xs"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -124,11 +124,11 @@ export function DashboardAgentGrid({ initialAgents }: DashboardAgentGridProps) {
               </div>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-[#FFE4D6] dark:border-white/10 flex items-center justify-between gap-2">
+            <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2">
               <Link
                 href={`/dashboard/agent/${agent.id}`}
                 prefetch={true}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 px-3 py-2 text-xs font-semibold text-white transition-colors"
               >
                 <MessageSquareText className="h-3.5 w-3.5" />
                 Open Playground

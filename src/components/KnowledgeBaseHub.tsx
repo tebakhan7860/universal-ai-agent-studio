@@ -88,23 +88,23 @@ export function KnowledgeBaseHub({
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-2">
-            2. Knowledge Base (RAG Memory Hub)
+            3. Knowledge Base
           </span>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Google Drive Knowledge Base
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-            View connected Google Drive folders, vector chunk counts, and trigger manual re-syncs.
+            Keep client files and folders neatly organized and synced in one place.
           </p>
         </div>
 
         {!googleConnected ? (
           <a
             href="/api/google/auth?returnTo=/dashboard/knowledge-base"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
           >
             <HardDrive className="h-4 w-4" />
             Connect Google Drive

@@ -65,135 +65,125 @@ export default async function DashboardPage() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFE4D6] dark:border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-orange-600 dark:text-orange-300 mb-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-2">
             1. Overview
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1E1B4B] dark:text-white">
-            Command Center Overview
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Workspace Overview
           </h1>
-          <p className="mt-1 text-sm text-[#4B5563] dark:text-zinc-400">
-            Monitor your AI agents, Drive knowledge base, connected models, and deployment channels.
+          <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
+            Organize your files, create smart AI helpers, and connect your channels.
           </p>
         </div>
 
         <Link
           href="/dashboard/create"
           prefetch={true}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
         >
           <Plus className="h-4 w-4" />
-          New AI Agent
+          Start Your Journey
         </Link>
       </div>
 
-      {/* Spotlight Onboarding Card with Warm Sunset Glow Border */}
+      {/* Guided Onboarding Stepper */}
       {showOnboardingStepper && (
-        <div className="rounded-3xl p-[1px] bg-gradient-to-br from-[#FF6B4A]/35 via-[#EC4899]/25 to-[#8B5CF6]/35 shadow-[0_8px_32px_-8px_rgba(249,115,22,0.12)]">
-          <div className="rounded-[23px] bg-white dark:bg-[#111113] p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-[#1E1B4B] dark:text-white">
-                  Quick Workspace Setup
-                </h2>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400">
-                  {[hasKey, hasDrive, hasAgent].filter(Boolean).length}/3 steps completed
-                </p>
-              </div>
-              <Link
-                href="/dashboard/create"
-                prefetch={true}
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
+        <div className="rounded-2xl border border-sky-200 dark:border-sky-500/30 bg-white dark:bg-[#111113] p-6 shadow-2xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Your 3-Step Setup
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-zinc-400">
+                {[hasKey, hasDrive, hasAgent].filter(Boolean).length}/3 steps completed
+              </p>
+            </div>
+            <Link
+              href={!hasKey ? "/dashboard/models" : !hasDrive ? "/dashboard/knowledge-base" : "/dashboard/create"}
+              prefetch={true}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-semibold text-white transition-colors"
+            >
+              Next Step
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {[
+              {
+                pill: "Step 1: Connect AI",
+                title: "Connect Your LLM Model",
+                done: hasKey,
+                desc: "Connect your favorite AI model in a few clicks.",
+                href: "/dashboard/models",
+                cta: "Connect Model",
+                external: false,
+              },
+              {
+                pill: "Step 2: Add Files",
+                title: "Knowledge Base",
+                done: hasDrive,
+                desc: "Keep client files and folders neatly organized.",
+                href: "/api/google/auth?returnTo=/dashboard/knowledge-base",
+                cta: "Connect Google Drive",
+                external: true,
+              },
+              {
+                pill: "Step 3: Launch",
+                title: "AI Agent Builder",
+                done: hasAgent,
+                desc: "Merge your files and role into a smart AI helper.",
+                href: "/dashboard/create",
+                cta: "Create AI Helper",
+                external: false,
+              },
+            ].map((step) => (
+              <div
+                key={step.pill}
+                className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-[#FAFBFD] dark:bg-[#18181B] p-4 flex flex-col justify-between gap-3"
               >
-                Start Your Journey
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                {
-                  pill: "Step 1: Connect AI",
-                  title: "Connect Your LLM Model",
-                  done: hasKey,
-                  desc: "Add your free Gemini, Groq, or OpenAI key.",
-                  href: "/dashboard/models",
-                  cta: "Connect Model",
-                  external: false,
-                  borderTint: "border-orange-100 bg-orange-50/40 dark:bg-[#18181B]",
-                  pillClass: "bg-orange-50 text-orange-600 border-orange-100",
-                },
-                {
-                  pill: "Step 2: Add Files",
-                  title: "Sync Google Drive",
-                  done: hasDrive,
-                  desc: "Authorize read-only access for RAG memory.",
-                  href: "/api/google/auth?returnTo=/dashboard/knowledge-base",
-                  cta: "Connect Drive",
-                  external: true,
-                  borderTint: "border-pink-100 bg-pink-50/40 dark:bg-[#18181B]",
-                  pillClass: "bg-pink-50 text-pink-600 border-pink-100",
-                },
-                {
-                  pill: "Step 3: Launch",
-                  title: "Create AI Agent",
-                  done: hasAgent,
-                  desc: "Pick a department template & test live.",
-                  href: "/dashboard/create",
-                  cta: "Create Agent",
-                  external: false,
-                  borderTint: "border-purple-100 bg-purple-50/40 dark:bg-[#18181B]",
-                  pillClass: "bg-purple-50 text-purple-600 border-purple-100",
-                },
-              ].map((step) => (
-                <div
-                  key={step.pill}
-                  className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 ${step.borderTint}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${step.pillClass}`}
-                      >
-                        {step.pill}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-block rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700">
+                      {step.pill}
+                    </span>
+                    {step.done && (
+                      <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
+                        ✓ Done
                       </span>
-                      {step.done && (
-                        <span className="rounded-full bg-emerald-50 text-emerald-600 px-2 py-0.5 text-[10px] font-bold">
-                          ✓ Done
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-2.5 text-xs font-semibold text-[#1E1B4B] dark:text-white">
-                      {step.title}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#4B5563] dark:text-zinc-400">
-                      {step.desc}
-                    </p>
+                    )}
                   </div>
-
-                  {!step.done &&
-                    (step.external ? (
-                      <a
-                        href={step.href}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
-                      >
-                        {step.cta}
-                        <ArrowRight className="h-3 w-3" />
-                      </a>
-                    ) : (
-                      <Link
-                        href={step.href}
-                        prefetch={true}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
-                      >
-                        {step.cta}
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    ))}
+                  <p className="mt-2.5 text-xs font-semibold text-slate-900 dark:text-white">
+                    {step.title}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-600 dark:text-zinc-400">
+                    {step.desc}
+                  </p>
                 </div>
-              ))}
-            </div>
+
+                {!step.done &&
+                  (step.external ? (
+                    <a
+                      href={step.href}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
+                    >
+                      {step.cta}
+                      <ArrowRight className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={step.href}
+                      prefetch={true}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
+                    >
+                      {step.cta}
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  ))}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -201,16 +191,16 @@ export default async function DashboardPage() {
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Live Agents", value: agents.length, icon: Bot, href: "/dashboard/agents" },
-          { label: "Model Keys", value: models.length, icon: Cpu, href: "/dashboard/models" },
+          { label: "Active Helpers", value: agents.length, icon: Bot, href: "/dashboard/agents" },
+          { label: "AI Models", value: models.length, icon: Cpu, href: "/dashboard/models" },
           {
-            label: "Drive Sources",
+            label: "Drive Folders",
             value: totalSources,
             icon: FolderGit2,
             href: "/dashboard/knowledge-base",
           },
           {
-            label: "pgvector Chunks",
+            label: "Indexed Sections",
             value: totalChunks,
             icon: Database,
             href: "/dashboard/knowledge-base",
@@ -222,17 +212,17 @@ export default async function DashboardPage() {
               key={stat.label}
               href={stat.href}
               prefetch={true}
-              className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] hover:border-orange-300 transition-colors px-4 py-4 flex items-center justify-between shadow-[0_4px_20px_-4px_rgba(249,115,22,0.05)]"
+              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-sky-300 transition-colors px-4 py-4 flex items-center justify-between shadow-2xs"
             >
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
                   {stat.label}
                 </p>
-                <p className="mt-1 text-xl font-semibold text-[#1E1B4B] dark:text-white">
+                <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
                   {stat.value}
                 </p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/15 border border-orange-100 dark:border-orange-500/30 text-orange-600">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-600">
                 <Icon className="h-4 w-4" />
               </div>
             </Link>
@@ -245,19 +235,19 @@ export default async function DashboardPage() {
         {[
           {
             title: "Knowledge Base",
-            desc: "Inspect synced Drive files & re-index",
+            desc: "Keep client files neatly organized & synced",
             href: "/dashboard/knowledge-base",
             icon: Database,
           },
           {
             title: "Communication Channels",
-            desc: "Copy Widget, WhatsApp, Slack & Telegram",
+            desc: "Web Chat, WhatsApp, Telegram & LinkedIn",
             href: "/dashboard/channels",
             icon: Share2,
           },
           {
             title: "Reports & Analytics",
-            desc: "View top agents & most-cited Drive docs",
+            desc: "View conversations & helpful insights",
             href: "/dashboard/analytics",
             icon: BarChart3,
           },
@@ -268,14 +258,14 @@ export default async function DashboardPage() {
               key={q.title}
               href={q.href}
               prefetch={true}
-              className="rounded-2xl border border-[#F3E8FF] dark:border-white/10 bg-white dark:bg-[#111113] hover:border-purple-300 p-4 flex items-center gap-3 transition-colors shadow-2xs"
+              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-sky-300 p-4 flex items-center gap-3 transition-colors shadow-2xs"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-500/15 text-purple-600">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600">
                 <Icon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#1E1B4B] dark:text-white">{q.title}</p>
-                <p className="text-[11px] text-[#4B5563] truncate">{q.desc}</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-white">{q.title}</p>
+                <p className="text-[11px] text-slate-600 truncate">{q.desc}</p>
               </div>
             </Link>
           );
@@ -284,38 +274,37 @@ export default async function DashboardPage() {
 
       {/* Active Agents Grid */}
       {agents.length === 0 ? (
-        <div className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-10 text-center shadow-[0_8px_28px_-8px_rgba(249,115,22,0.06)]">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 border border-orange-100 text-orange-600">
+        <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111113] p-10 text-center shadow-2xs">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 border border-sky-200 text-sky-600">
             <Bot className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-semibold text-[#1E1B4B] dark:text-white">
-            No AI Agents yet
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            No AI Helpers yet
           </h2>
-          <p className="mt-2 text-sm text-[#4B5563] dark:text-zinc-400 max-w-md mx-auto">
-            Launch your first department specialist, connect your Google Drive folder, and test
-            grounded replies in the Playground.
+          <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
+            Create your first AI helper, sync your Google Drive folder, and test replies live.
           </p>
           <Link
             href="/dashboard/create"
             prefetch={true}
-            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/15"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-xs"
           >
             <Plus className="h-4 w-4" />
-            Create Your First AI Agent
+            Start Your Journey
           </Link>
         </div>
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#1E1B4B] dark:text-white">
-              Active AI Agents ({agents.length})
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Your AI Helpers ({agents.length})
             </h2>
             <Link
               href="/dashboard/agents"
               prefetch={true}
-              className="text-xs font-semibold text-orange-600 hover:underline"
+              className="text-xs font-semibold text-sky-600 hover:underline"
             >
-              View All →
+              Open Builder →
             </Link>
           </div>
           <DashboardAgentGrid initialAgents={agents} />

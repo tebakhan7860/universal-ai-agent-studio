@@ -247,14 +247,8 @@ export function AdminCommandCenter({
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#FFFBF9] dark:bg-[#09090B] text-[#1E1B4B] dark:text-[#FAFAFA]">
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(249,115,22,0.10),rgba(139,92,246,0.06),transparent_70%)]"
-      />
-
-      {/* Sticky Top Bar with 3-Line Menu & Quick Switcher */}
-      <header className="sticky top-0 z-40 w-full bg-[#FFFBF9]/95 dark:bg-zinc-950/95 border-b border-[#FFE4D6] dark:border-white/10">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFBFD] dark:bg-[#09090B] text-slate-900 dark:text-[#FAFAFA]">
+      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/95 border-b border-slate-200/80 dark:border-white/10">
         <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -339,17 +333,17 @@ export function AdminCommandCenter({
                   <LayoutDashboard className="h-4 w-4 text-sky-600" />
                   1. Overview
                 </Link>
+                <Link href="/dashboard/models" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
+                  <Cpu className="h-4 w-4 text-sky-600" />
+                  2. Connect Your LLM Model
+                </Link>
                 <Link href="/dashboard/knowledge-base" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
                   <Database className="h-4 w-4 text-sky-600" />
-                  2. Knowledge Base
+                  3. Knowledge Base
                 </Link>
                 <Link href="/dashboard/agents" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
                   <Bot className="h-4 w-4 text-sky-600" />
-                  3. AI Agents
-                </Link>
-                <Link href="/dashboard/models" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
-                  <Cpu className="h-4 w-4 text-sky-600" />
-                  4. Connect LLM Model
+                  4. AI Agent Builder
                 </Link>
                 <Link href="/dashboard/channels" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
                   <Share2 className="h-4 w-4 text-sky-600" />
@@ -503,7 +497,7 @@ export function AdminCommandCenter({
             <button
               type="submit"
               disabled={savingBanner || !bannerText.trim()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] via-[#F97316] to-[#A855F7] hover:opacity-95 px-4 py-2 text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-xs cursor-pointer disabled:opacity-50"
             >
               {savingBanner ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               Publish

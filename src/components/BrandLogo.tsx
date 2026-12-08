@@ -10,29 +10,47 @@ interface BrandLogoProps {
 export function BrandLogo({ href = "/", size = "md", className }: BrandLogoProps) {
   const inner = (
     <span className={cn("inline-flex items-center gap-2.5 select-none shrink-0", className)}>
-      <span
-        className={cn(
-          "flex shrink-0 items-center justify-center rounded-xl bg-sunset-gradient text-white shadow-md shadow-orange-500/15",
-          size === "sm" ? "h-8 w-8" : "h-9 w-9"
-        )}
+      {/* Zoho-inspired 3 interlocking modular blocks: Brain + Knowledge + Channels */}
+      <svg
+        viewBox="0 0 40 32"
+        fill="none"
+        className={cn("shrink-0", size === "sm" ? "h-7 w-9" : "h-8 w-10")}
+        aria-hidden="true"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className={size === "sm" ? "h-4.5 w-4.5" : "h-5 w-5"}
-          aria-hidden="true"
-        >
-          <path
-            d="M12 3.5L13.9 10.1L20.5 12L13.9 13.9L12 20.5L10.1 13.9L3.5 12L10.1 10.1L12 3.5Z"
-            fill="currentColor"
-          />
-          <circle cx="18.5" cy="5.5" r="1.4" fill="#FFFBF9" />
-          <circle cx="5.5" cy="18.5" r="1.2" fill="#FFFBF9" />
-        </svg>
-      </span>
+        <rect x="1" y="9" width="13" height="13" rx="3.5" fill="#0284C7" />
+        <rect
+          x="13"
+          y="4"
+          width="13"
+          height="13"
+          rx="3.5"
+          fill="#0EA5E9"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+        />
+        <rect
+          x="25"
+          y="11"
+          width="13"
+          height="13"
+          rx="3.5"
+          fill="#38BDF8"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M7.5 15.5L19.5 10.5L31.5 17.5"
+          stroke="#FFFFFF"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="19.5" cy="10.5" r="1.6" fill="#FFFFFF" />
+      </svg>
+
       <span
         className={cn(
-          "font-bold text-[#1E1B4B] dark:text-white tracking-tight leading-none whitespace-nowrap",
+          "font-bold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap",
           size === "sm" ? "text-sm" : "text-[16px]"
         )}
       >

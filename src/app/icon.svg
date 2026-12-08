@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <defs>
-    <linearGradient id="sunsetGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF6B4A" />
-      <stop offset="35%" stop-color="#F97316" />
-      <stop offset="75%" stop-color="#EC4899" />
-      <stop offset="100%" stop-color="#8B5CF6" />
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="url(#sunsetGrad)" />
-  <path d="M16 6.5L18.2 13.8L25.5 16L18.2 18.2L16 25.5L13.8 18.2L6.5 16L13.8 13.8L16 6.5Z" fill="#FFFFFF" />
-  <circle cx="23.5" cy="8.5" r="1.7" fill="#FFFBF9" />
-  <circle cx="8.5" cy="23.5" r="1.5" fill="#FFFBF9" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 32" fill="none">
+  <rect x="1" y="7" width="13" height="13" rx="3.5" fill="#0284C7" />
+  <rect x="11.5" y="3" width="13" height="13" rx="3.5" fill="#0EA5E9" />
+  <rect x="22" y="10" width="13" height="13" rx="3.5" fill="#38BDF8" />
+  <path d="M7.5 13.5L18 9.5L28.5 16.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="18" cy="9.5" r="1.7" fill="#FFFFFF" />
 </svg>
