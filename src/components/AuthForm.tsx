@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Mail, Lock, User, Building2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BrandLogo } from "./BrandLogo";
+import { ThemeToggle } from "./ThemeProvider";
 
 interface AuthFormProps {
   mode: "login" | "signup";
@@ -52,7 +53,6 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
         }
 
         if (data.session) {
-          // Email confirmations disabled in Supabase -> immediately authenticated
           if (companyName.trim() && data.user) {
             await supabase
               .from("profiles")
@@ -120,10 +120,14 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-[#09090b] bg-grid-pattern">
+    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-white dark:bg-[#09090B] bg-grid-pattern text-[#0F172A] dark:text-[#FAFAFA]">
+      <div className="absolute top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
+
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.18),transparent_65%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.12),transparent_65%)]"
       />
 
       <div className="relative z-10 w-full max-w-[420px]">
@@ -131,12 +135,12 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           <BrandLogo href="/" />
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#111114]/95 p-7 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111113] p-7 shadow-xl">
           <div className="mb-6 text-center">
-            <h1 className="text-xl font-semibold tracking-tight text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
               {mode === "signup" ? "Create your AgentStudio workspace" : "Welcome back"}
             </h1>
-            <p className="mt-1.5 text-sm text-zinc-400">
+            <p className="mt-1.5 text-sm text-slate-600 dark:text-zinc-400">
               {mode === "signup"
                 ? "Build department-ready AI agents grounded in your Google Drive."
                 : "Sign in to manage your AI agents, models, and Drive memory."}
@@ -144,15 +148,15 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           </div>
 
           {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-200">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-3.5 py-3 text-xs text-rose-700 dark:text-rose-200">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {notice && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 text-xs text-emerald-200">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-3.5 py-3 text-xs text-emerald-700 dark:text-emerald-200">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 mt-0.5" />
               <span>{notice}</span>
             </div>
           )}
@@ -161,7 +165,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading || loading}
-            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] px-4 py-2.5 text-sm font-medium text-white transition cursor-pointer disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white transition cursor-pointer disabled:opacity-60"
           >
             {googleLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -189,43 +193,43 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           </button>
 
           <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-white/10" />
-            <span className="text-[11px] uppercase tracking-wider text-zinc-500">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">
               or with email
             </span>
-            <div className="h-px flex-1 bg-white/10" />
+            <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "signup" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
                     Full Name
                   </label>
                   <div className="relative">
-                    <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                    <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <input
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Alex Rivera"
-                      className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c0c0f] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
                     Company / Team
                   </label>
                   <div className="relative">
-                    <Building2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                    <Building2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <input
                       type="text"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       placeholder="Acme Inc."
-                      className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c0c0f] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -233,11 +237,11 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
             )}
 
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
                 Work Email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="email"
                   required
@@ -245,17 +249,17 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
                   autoComplete="email"
-                  className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c0c0f] pl-10 pr-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="password"
                   required
@@ -264,7 +268,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === "signup" ? "At least 6 characters" : "••••••••"}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c0c0f] pl-10 pr-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -272,25 +276,25 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-4 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition cursor-pointer disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition cursor-pointer disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signup" ? "Create Free Account" : "Sign In"}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-zinc-400">
+          <p className="mt-6 text-center text-xs text-slate-600 dark:text-zinc-400">
             {mode === "signup" ? (
               <>
                 Already have an account?{" "}
-                <Link href="/login" className="font-medium text-indigo-400 hover:text-indigo-300">
+                <Link href="/login" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                   Log in
                 </Link>
               </>
             ) : (
               <>
                 New to AgentStudio?{" "}
-                <Link href="/signup" className="font-medium text-indigo-400 hover:text-indigo-300">
+                <Link href="/signup" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                   Sign up free
                 </Link>
               </>
@@ -298,7 +302,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           </p>
         </div>
 
-        <p className="mt-5 text-center text-[11px] text-zinc-500">
+        <p className="mt-5 text-center text-[11px] text-slate-500 dark:text-zinc-500">
           Strict per-account RLS isolation · AES-256-GCM encrypted BYOK credentials
         </p>
       </div>

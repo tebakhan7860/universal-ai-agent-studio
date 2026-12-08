@@ -245,7 +245,7 @@ export function AdminCommandCenter({
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFAFA] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-white dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA]">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/15 via-transparent to-transparent"

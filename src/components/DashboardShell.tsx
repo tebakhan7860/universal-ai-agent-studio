@@ -284,7 +284,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex bg-[#FAFAFA] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden flex bg-white dark:bg-[#09090B] text-[#0F172A] dark:text-[#FAFAFA]">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={cn(
@@ -337,20 +337,20 @@ export function DashboardShell({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
                   pathname === "/dashboard" && currentView === "agents"
-                    ? "bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                    ? "bg-slate-100 dark:bg-white/10 text-slate-950 dark:text-white"
+                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                 )}
               >
-                <LayoutDashboard className="h-3.5 w-3.5" />
-                Dashboard
+                <LayoutDashboard className="h-3.5 w-3.5 text-indigo-600" />
+                User Panel
               </Link>
               <Link
                 href="/dashboard?view=drive"
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
                   currentView === "drive"
-                    ? "bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                    ? "bg-slate-100 dark:bg-white/10 text-slate-950 dark:text-white"
+                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                 )}
               >
                 <FolderGit2 className="h-3.5 w-3.5" />
@@ -361,22 +361,20 @@ export function DashboardShell({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
                   currentView === "keys"
-                    ? "bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                    ? "bg-slate-100 dark:bg-white/10 text-slate-950 dark:text-white"
+                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                 )}
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 API Keys
               </Link>
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1.5 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 transition"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Admin Console
-                </Link>
-              )}
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1.5 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Admin Panel
+              </Link>
             </nav>
           </div>
 

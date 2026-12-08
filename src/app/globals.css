@@ -3,12 +3,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafafa;
-  --foreground: #09090b;
-  --surface: #ffffff;
-  --surface-elevated: #f4f4f5;
-  --border-subtle: rgba(9, 9, 11, 0.1);
-  --accent: #6366f1;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --surface: #f8fafc;
+  --surface-elevated: #ffffff;
+  --border-subtle: #e2e8f0;
+  --accent: #4f46e5;
 }
 
 .dark {
@@ -38,12 +38,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle Linear-style architectural grid */
+/* Subtle architectural grid */
 .bg-grid-pattern {
   background-size: 44px 44px;
   background-image:
-    linear-gradient(to right, rgba(128, 128, 140, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(128, 128, 140, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
 }
 
 .dark .bg-grid-pattern {
@@ -52,7 +52,6 @@ body {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
 }
 
-/* Skeleton loading shimmer */
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -65,20 +64,18 @@ body {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(161, 161, 170, 0.08) 25%,
-    rgba(161, 161, 170, 0.18) 50%,
-    rgba(161, 161, 170, 0.08) 75%
+    rgba(148, 163, 184, 0.12) 25%,
+    rgba(148, 163, 184, 0.24) 50%,
+    rgba(148, 163, 184, 0.12) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
 }
 
-/* Custom sleek range sliders */
 input[type="range"] {
-  accent-color: #6366f1;
+  accent-color: #4f46e5;
 }
 
-/* Sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -87,9 +84,9 @@ input[type="range"] {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.28);
+  background: rgba(100, 116, 139, 0.3);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(161, 161, 170, 0.45);
+  background: rgba(100, 116, 139, 0.5);
 }
