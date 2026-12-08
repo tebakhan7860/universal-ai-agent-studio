@@ -1,11 +1,22 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  --background: #fafafa;
+  --foreground: #09090b;
+  --surface: #ffffff;
+  --surface-elevated: #f4f4f5;
+  --border-subtle: rgba(9, 9, 11, 0.1);
+  --accent: #6366f1;
+}
+
+.dark {
   --background: #09090b;
-  --foreground: #f4f4f5;
-  --surface: #111114;
-  --surface-elevated: #17171c;
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  --foreground: #fafafa;
+  --surface: #111113;
+  --surface-elevated: #18181b;
+  --border-subtle: rgba(255, 255, 255, 0.1);
   --accent: #6366f1;
 }
 
@@ -17,7 +28,6 @@
 }
 
 html {
-  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -32,13 +42,40 @@ body {
 .bg-grid-pattern {
   background-size: 44px 44px;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(128, 128, 140, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 140, 0.08) 1px, transparent 1px);
 }
 
-/* Custom sleek range sliders for Conversational Style Engine */
+.dark .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+
+/* Skeleton loading shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(161, 161, 170, 0.08) 25%,
+    rgba(161, 161, 170, 0.18) 50%,
+    rgba(161, 161, 170, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+/* Custom sleek range sliders */
 input[type="range"] {
-  accent-color: #818cf8;
+  accent-color: #6366f1;
 }
 
 /* Sleek scrollbar */
@@ -50,9 +87,9 @@ input[type="range"] {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(161, 161, 170, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(161, 161, 170, 0.45);
 }

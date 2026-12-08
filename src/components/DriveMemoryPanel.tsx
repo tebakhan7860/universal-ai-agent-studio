@@ -22,6 +22,7 @@ import {
 import type { DriveItem, MemorySource } from "@/lib/types";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import { getDepartmentTemplate } from "@/lib/departments";
+import { useToast } from "./ToastProvider";
 
 interface DriveMemoryPanelProps {
   agentId: string;
@@ -46,13 +47,13 @@ export function DriveMemoryPanel({
   driveErrorBanner,
   driveConnectedBanner,
 }: DriveMemoryPanelProps) {
+  const { toast } = useToast();
   const [sources, setSources] = useState<MemorySource[]>(initialSources);
   const [googleStatus, setGoogleStatus] = useState(initialGoogleStatus);
   const [browserOpen, setBrowserOpen] = useState(
     initialGoogleStatus.connected && initialSources.length === 0
   );
 
-  // Google Drive Explorer state
   const [folderStack, setFolderStack] = useState<Array<{ id: string; name: string }>>([
     { id: "root", name: "My Drive" },
   ]);
@@ -69,7 +70,7 @@ export function DriveMemoryPanel({
       : driveConnectedBanner
       ? {
           type: "ok",
-          text: "Google Drive connected! Select the folders, Docs, or Sheets for this agent below.",
+          text: "Google Drive connected! Select folders, Docs, or Sheets for this agent.",
         }
       : null
   );
@@ -158,7 +159,6 @@ export function DriveMemoryPanel({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to attach Drive items.");
 
-      // Refresh full list then immediately kick off RAG sync for newly added items
       const listRes = await fetch(`/api/agents/${agentId}/memory`);
       const listData = await listRes.json();
       const updated = (listData.sources ?? []) as MemorySource[];
@@ -174,10 +174,9 @@ export function DriveMemoryPanel({
 
       await handleSync();
     } catch (err) {
-      setStatusMsg({
-        type: "error",
-        text: err instanceof Error ? err.message : "Failed to attach selected files.",
-      });
+      const msg = err instanceof Error ? err.message : "Failed to attach selected files.";
+      setStatusMsg({ type: "error", text: msg });
+      toast({ type: "error", title: "Attach failed", description: msg });
     } finally {
       setAttaching(false);
     }
@@ -211,25 +210,22 @@ export function DriveMemoryPanel({
         (r: { status: string }) => r.status === "error"
       );
       if (failed.length > 0) {
-        setStatusMsg({
-          type: "error",
-          text: `Sync finished with an error on "${failed[0].name}": ${failed[0].error}`,
-        });
+        const errMsg = `Sync error on "${failed[0].name}": ${failed[0].error}`;
+        setStatusMsg({ type: "error", text: errMsg });
+        toast({ type: "error", title: "Drive sync error", description: errMsg });
       } else {
         const totalChunks = (data.results ?? []).reduce(
           (sum: number, r: { chunkCount: number }) => sum + (r.chunkCount || 0),
           0
         );
-        setStatusMsg({
-          type: "ok",
-          text: `RAG memory synced! Indexed ${totalChunks} searchable vector chunks.`,
-        });
+        const okMsg = `RAG memory synced! Indexed ${totalChunks} searchable vector chunks.`;
+        setStatusMsg({ type: "ok", text: okMsg });
+        toast({ type: "success", title: "Drive synced", description: okMsg });
       }
     } catch (err) {
-      setStatusMsg({
-        type: "error",
-        text: err instanceof Error ? err.message : "Failed to sync Google Drive memory.",
-      });
+      const msg = err instanceof Error ? err.message : "Failed to sync Google Drive memory.";
+      setStatusMsg({ type: "error", text: msg });
+      toast({ type: "error", title: "Drive sync failed", description: msg });
     } finally {
       if (sourceId) {
         setSyncingIds((prev) => ({ ...prev, [sourceId]: false }));
@@ -253,6 +249,7 @@ export function DriveMemoryPanel({
       const next = sources.filter((s) => s.id !== sourceId);
       setSources(next);
       onSourcesChange(next);
+      toast({ type: "info", title: "Drive source removed" });
     } catch (err) {
       setStatusMsg({
         type: "error",
@@ -267,15 +264,15 @@ export function DriveMemoryPanel({
       setGoogleStatus({ ...googleStatus, connected: false, googleEmail: null });
       setBrowserOpen(false);
       setDriveItems([]);
-      setStatusMsg({ type: "ok", text: "Google Drive account disconnected." });
+      toast({ type: "info", title: "Google Drive disconnected" });
     }
   }
 
   function renderIcon(itemType: string) {
-    if (itemType === "folder") return <Folder className="h-4 w-4 text-amber-400 shrink-0" />;
+    if (itemType === "folder") return <Folder className="h-4 w-4 text-amber-500 shrink-0" />;
     if (itemType === "spreadsheet")
-      return <FileSpreadsheet className="h-4 w-4 text-emerald-400 shrink-0" />;
-    if (itemType === "document") return <FileText className="h-4 w-4 text-blue-400 shrink-0" />;
+      return <FileSpreadsheet className="h-4 w-4 text-emerald-500 shrink-0" />;
+    if (itemType === "document") return <FileText className="h-4 w-4 text-blue-500 shrink-0" />;
     return <File className="h-4 w-4 text-zinc-400 shrink-0" />;
   }
 
@@ -286,12 +283,13 @@ export function DriveMemoryPanel({
 
   return (
     <div className="space-y-4">
-      {/* Recommended Memory Setup Callout */}
-      <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-3.5">
-        <div className="flex items-start gap-2.5">
-          <FolderGit2 className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
-          <div className="text-xs text-zinc-300 leading-relaxed">
-            <span className="font-semibold text-indigo-200">{department} Memory Blueprint:</span>{" "}
+      <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-3">
+        <div className="flex items-start gap-2">
+          <FolderGit2 className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+          <div className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
+            <span className="font-semibold text-indigo-700 dark:text-indigo-200">
+              {department} Blueprint:
+            </span>{" "}
             {deptTemplate.recommendedMemorySetup}
           </div>
         </div>
@@ -300,59 +298,45 @@ export function DriveMemoryPanel({
       {statusMsg && (
         <div
           className={cn(
-            "flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs",
+            "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs",
             statusMsg.type === "ok"
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-500/30 bg-rose-500/10 text-rose-200"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"
+              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-200"
           )}
         >
           {statusMsg.type === "ok" ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 mt-0.5" />
           ) : (
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
           )}
           <span>{statusMsg.text}</span>
         </div>
       )}
 
-      {/* Google Drive OAuth Connection Card */}
       {!googleStatus.connected ? (
-        <div className="rounded-2xl border border-white/10 bg-[#0b0b0e] p-5 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+        <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] p-5 text-center">
+          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-500">
             <HardDrive className="h-5 w-5" />
           </div>
-          <h3 className="text-sm font-semibold text-white">Connect Your Google Drive Memory</h3>
-          <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed max-w-sm mx-auto">
-            Authorize read-only Google Drive access via OAuth 2.0 so you can pick exact folders,
-            Google Docs, and Google Sheets for this {department} specialist.
+          <h3 className="text-sm font-semibold">Connect Your Google Drive</h3>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Link Google Drive via OAuth 2.0 to select folders, Docs, and Sheets.
           </p>
-
           <a
             href={connectUrl}
-            className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-xs font-semibold text-white transition"
           >
             <HardDrive className="h-3.5 w-3.5" />
             Connect Your Memory
           </a>
-
-          {!googleStatus.configured && (
-            <p className="mt-3 text-[11px] text-amber-300/90">
-              Note: Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in{" "}
-              <code>.env.local</code> to activate live OAuth.
-            </p>
-          )}
         </div>
       ) : (
-        <div className="rounded-xl border border-white/[0.08] bg-[#0b0b0e] p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] p-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
-              <CheckCircle2 className="h-4 w-4" />
-            </span>
+            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
             <div className="min-w-0">
-              <p className="text-xs font-medium text-white truncate">
-                Google Drive Connected
-              </p>
-              <p className="text-[11px] text-zinc-400 truncate">
+              <p className="text-xs font-medium truncate">Drive Connected</p>
+              <p className="text-[11px] text-zinc-500 truncate">
                 {googleStatus.googleEmail || "OAuth 2.0 Read-Only"}
               </p>
             </div>
@@ -362,7 +346,7 @@ export function DriveMemoryPanel({
             <button
               type="button"
               onClick={() => setBrowserOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 px-3 py-1.5 text-xs font-medium text-white transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 px-2.5 py-1.5 text-xs font-medium text-white transition cursor-pointer"
             >
               <FolderGit2 className="h-3.5 w-3.5" />
               {browserOpen ? "Hide Picker" : "Browse Drive"}
@@ -371,7 +355,7 @@ export function DriveMemoryPanel({
               type="button"
               onClick={handleDisconnectGoogle}
               title="Disconnect Google Drive"
-              className="rounded-lg border border-white/10 bg-white/[0.03] hover:bg-rose-500/15 hover:text-rose-300 p-1.5 text-zinc-400 transition cursor-pointer"
+              className="rounded-lg border border-zinc-200 dark:border-white/10 p-1.5 text-zinc-500 hover:text-rose-500 transition cursor-pointer"
             >
               <Unlink className="h-3.5 w-3.5" />
             </button>
@@ -379,32 +363,31 @@ export function DriveMemoryPanel({
         </div>
       )}
 
-      {/* Interactive Google Drive Folder & File Picker */}
       {browserOpen && googleStatus.connected && (
-        <div className="rounded-2xl border border-white/10 bg-[#0b0b0e] overflow-hidden">
-          <div className="border-b border-white/[0.07] p-3 space-y-2.5">
+        <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#09090B] overflow-hidden">
+          <div className="border-b border-zinc-200 dark:border-white/10 p-3 space-y-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search folders, Google Docs, or Sheets..."
-                className="w-full rounded-lg border border-white/10 bg-[#111114] pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-indigo-500/50 focus:outline-none"
+                placeholder="Search folders, Docs, or Sheets..."
+                className="w-full rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113] pl-8 pr-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
             {!searchQuery && (
-              <div className="flex items-center flex-wrap gap-1 text-[11px] text-zinc-400">
+              <div className="flex items-center flex-wrap gap-1 text-[11px] text-zinc-500">
                 {folderStack.map((crumb, idx) => (
                   <span key={crumb.id} className="inline-flex items-center gap-1">
-                    {idx > 0 && <ChevronRight className="h-3 w-3 text-zinc-600" />}
+                    {idx > 0 && <ChevronRight className="h-3 w-3" />}
                     <button
                       type="button"
                       onClick={() => setFolderStack((s) => s.slice(0, idx + 1))}
                       className={cn(
-                        "hover:text-white transition cursor-pointer",
-                        idx === folderStack.length - 1 ? "text-zinc-200 font-medium" : ""
+                        "hover:text-zinc-900 dark:hover:text-white cursor-pointer",
+                        idx === folderStack.length - 1 ? "font-semibold text-zinc-900 dark:text-white" : ""
                       )}
                     >
                       {crumb.name}
@@ -415,15 +398,16 @@ export function DriveMemoryPanel({
             )}
           </div>
 
-          <div className="max-h-64 overflow-y-auto divide-y divide-white/[0.05]">
+          <div className="max-h-56 overflow-y-auto divide-y divide-zinc-200 dark:divide-white/5">
             {loadingDrive ? (
-              <div className="flex items-center justify-center gap-2 py-8 text-xs text-zinc-400">
-                <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
-                Loading Google Drive...
+              <div className="p-4 space-y-2">
+                <div className="h-7 rounded-lg skeleton-shimmer" />
+                <div className="h-7 rounded-lg skeleton-shimmer" />
+                <div className="h-7 rounded-lg skeleton-shimmer" />
               </div>
             ) : driveItems.length === 0 ? (
               <div className="py-8 text-center text-xs text-zinc-500">
-                No supported folders, Docs, Sheets, PDFs, or text files found here.
+                No supported files found here.
               </div>
             ) : (
               driveItems.map((item) => {
@@ -432,24 +416,22 @@ export function DriveMemoryPanel({
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-white/[0.03] transition"
+                    className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => toggleSelect(item)}
                         className={cn(
-                          "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition cursor-pointer",
+                          "flex h-4 w-4 shrink-0 items-center justify-center rounded border cursor-pointer",
                           isSelected
                             ? "border-indigo-500 bg-indigo-500 text-white"
-                            : "border-white/20 bg-transparent hover:border-white/40"
+                            : "border-zinc-300 dark:border-white/20"
                         )}
                       >
                         {isSelected && <Check className="h-3 w-3" />}
                       </button>
-
                       {renderIcon(item.itemType)}
-
                       {item.itemType === "folder" ? (
                         <button
                           type="button"
@@ -457,72 +439,62 @@ export function DriveMemoryPanel({
                             setSearchQuery("");
                             setFolderStack((s) => [...s, { id: item.id, name: item.name }]);
                           }}
-                          className="text-left text-xs font-medium text-zinc-200 hover:text-indigo-300 truncate cursor-pointer"
-                          title="Double-click or click name to open folder; use checkbox to attach whole folder"
+                          className="text-left text-xs font-medium hover:text-indigo-500 truncate cursor-pointer"
                         >
                           {item.name}
                         </button>
                       ) : (
-                        <span className="text-xs text-zinc-200 truncate">{item.name}</span>
+                        <span className="text-xs truncate">{item.name}</span>
                       )}
                     </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {alreadyLinked && (
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                          Linked
-                        </span>
-                      )}
-                      <span className="text-[10px] uppercase text-zinc-500">{item.itemType}</span>
-                    </div>
+                    {alreadyLinked && (
+                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-600 dark:text-emerald-300">
+                        Linked
+                      </span>
+                    )}
                   </div>
                 );
               })
             )}
           </div>
 
-          <div className="border-t border-white/[0.07] bg-[#111114] px-3 py-2.5 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-zinc-400">
-              {selectedCount === 0
-                ? "Check folders, Docs, or Sheets to attach"
-                : `${selectedCount} item(s) selected`}
-            </span>
+          <div className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113] px-3 py-2 flex items-center justify-between">
+            <span className="text-[11px] text-zinc-500">{selectedCount} selected</span>
             <button
               type="button"
               disabled={selectedCount === 0 || attaching}
               onClick={handleAttachSelected}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 px-3 py-1.5 text-xs font-medium text-white transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
             >
               {attaching && <Loader2 className="h-3 w-3 animate-spin" />}
-              Attach & Index Memory
+              Attach &amp; Index
             </button>
           </div>
         </div>
       )}
 
-      {/* Connected Sources List */}
+      {/* Synced Sources + Manual Re-sync Drive Button */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Connected Sources ({sources.length})
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Synced Drive Files ({sources.length})
           </h3>
           {sources.length > 0 && googleStatus.connected && (
             <button
               type="button"
               disabled={syncingAll}
               onClick={() => handleSync()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 px-2.5 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-300 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={cn("h-3 w-3", syncingAll && "animate-spin")} />
-              {syncingAll ? "Syncing All..." : "Re-sync All"}
+              {syncingAll ? "Syncing..." : "Re-sync Drive"}
             </button>
           )}
         </div>
 
         {sources.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 bg-[#0b0b0e]/50 px-4 py-6 text-center text-xs text-zinc-500">
-            No Google Drive folders or files connected yet. Attach sources above to ground this
-            agent in verified data.
+          <div className="rounded-xl border border-dashed border-zinc-300 dark:border-white/10 p-5 text-center text-xs text-zinc-500">
+            No Google Drive files connected yet.
           </div>
         ) : (
           <div className="space-y-2">
@@ -531,14 +503,14 @@ export function DriveMemoryPanel({
               return (
                 <div
                   key={src.id}
-                  className="rounded-xl border border-white/[0.08] bg-[#0b0b0e] p-3.5 space-y-2"
+                  className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] p-3 space-y-1.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex items-start gap-2 min-w-0">
                       <div className="mt-0.5">{renderIcon(src.drive_item_type)}</div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-medium text-white truncate">
+                          <span className="text-xs font-medium truncate">
                             {src.drive_item_name}
                           </span>
                           {src.web_view_link && (
@@ -546,15 +518,14 @@ export function DriveMemoryPanel({
                               href={src.web_view_link}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-zinc-500 hover:text-zinc-300"
-                              title="Open in Google Drive"
+                              className="text-zinc-400 hover:text-indigo-500"
                             >
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] text-zinc-500">
-                          {src.file_count} file(s) · {src.chunk_count} vector chunks · Synced{" "}
+                        <p className="text-[11px] text-zinc-500">
+                          {src.file_count} file(s) · {src.chunk_count} chunks ·{" "}
                           {formatRelativeTime(src.last_synced_at)}
                         </p>
                       </div>
@@ -565,48 +536,19 @@ export function DriveMemoryPanel({
                         type="button"
                         disabled={isSyncing || !googleStatus.connected}
                         onClick={() => handleSync(src.id)}
-                        title="Re-sync & re-embed changed files"
-                        className="rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] p-1.5 text-zinc-300 transition cursor-pointer disabled:opacity-40"
+                        className="rounded-lg border border-zinc-200 dark:border-white/10 p-1.5 text-zinc-500 hover:text-indigo-500 cursor-pointer disabled:opacity-40"
                       >
                         <RefreshCw className={cn("h-3.5 w-3.5", isSyncing && "animate-spin")} />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRemoveSource(src.id)}
-                        title="Remove source and delete embeddings"
-                        className="rounded-lg border border-white/10 bg-white/[0.03] hover:bg-rose-500/15 hover:text-rose-300 p-1.5 text-zinc-400 transition cursor-pointer"
+                        className="rounded-lg border border-zinc-200 dark:border-white/10 p-1.5 text-zinc-500 hover:text-rose-500 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium",
-                        src.sync_status === "synced"
-                          ? "bg-emerald-500/10 text-emerald-300"
-                          : src.sync_status === "error"
-                          ? "bg-rose-500/10 text-rose-300"
-                          : "bg-amber-500/10 text-amber-300"
-                      )}
-                    >
-                      {isSyncing
-                        ? "Indexing..."
-                        : src.sync_status === "synced"
-                        ? "Indexed & Ready"
-                        : src.sync_status === "error"
-                        ? "Sync Error"
-                        : "Pending Sync"}
-                    </span>
-                  </div>
-
-                  {src.sync_error && (
-                    <p className="text-[11px] text-rose-300 bg-rose-500/10 rounded-lg px-2.5 py-1.5">
-                      {src.sync_error}
-                    </p>
-                  )}
                 </div>
               );
             })}

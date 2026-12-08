@@ -9,9 +9,10 @@ import {
   AlertCircle,
   ArrowLeft,
   Bot,
+  Check,
   CheckCircle2,
+  Copy,
   Cpu,
-  Database,
   ExternalLink,
   FileText,
   FolderGit2,
@@ -19,12 +20,15 @@ import {
   Loader2,
   Lock,
   MessageSquareText,
+  PanelRightClose,
+  PanelRightOpen,
   RefreshCw,
   Save,
   Send,
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  User,
 } from "lucide-react";
 import type {
   Agent,
@@ -36,6 +40,7 @@ import type {
 } from "@/lib/types";
 import { getDepartmentTemplate } from "@/lib/departments";
 import { DriveMemoryPanel } from "./DriveMemoryPanel";
+import { useToast } from "./ToastProvider";
 import { cn } from "@/lib/utils";
 
 interface AgentStudioWorkspaceProps {
@@ -66,20 +71,23 @@ export function AgentStudioWorkspace({
   justCreated,
 }: AgentStudioWorkspaceProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const [agent, setAgent] = useState<Agent>(initialAgent);
   const [sources, setSources] = useState<MemorySource[]>(initialAgent.memory_sources ?? []);
+  const [drawerOpen, setDrawerOpen] = useState(true);
   const [rightTab, setRightTab] = useState<"memory" | "settings">(initialTab);
 
-  // Live Playground state
+  // Chat state
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
-  const [expandedCitation, setExpandedCitation] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [expandedSourcesMsg, setExpandedSourcesMsg] = useState<Record<string, boolean>>({});
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const msgSeqRef = useRef(0);
 
-  // Inline Skills & Tone editor state
+  // Inspector controls
   const [editName, setEditName] = useState(initialAgent.name);
   const [editRoleSummary, setEditRoleSummary] = useState(initialAgent.role_summary ?? "");
   const [editInstructions, setEditInstructions] = useState(initialAgent.system_instructions);
@@ -91,9 +99,6 @@ export function AgentStudioWorkspace({
   const [editModelId, setEditModelId] = useState(initialAgent.model_connection_id ?? "");
   const [editDbId, setEditDbId] = useState(initialAgent.database_connection_id ?? "");
   const [savingSettings, setSavingSettings] = useState(false);
-  const [saveNotice, setSaveNotice] = useState<{ type: "ok" | "error"; text: string } | null>(
-    null
-  );
   const [deletingAgent, setDeletingAgent] = useState(false);
 
   const deptTpl = getDepartmentTemplate(agent.department);
@@ -103,6 +108,17 @@ export function AgentStudioWorkspace({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streaming]);
+
+  async function handleCopyMessage(id: string, content: string) {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedId(id);
+      toast({ type: "info", title: "Copied to clipboard" });
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      toast({ type: "error", title: "Could not copy message" });
+    }
+  }
 
   async function handleSendMessage(overrideText?: string) {
     const text = (overrideText ?? input).trim();
@@ -155,9 +171,7 @@ export function AgentStudioWorkspace({
         throw new Error(errData.error || `Chat request failed (${res.status})`);
       }
 
-      if (!res.body) {
-        throw new Error("Streaming body unavailable.");
-      }
+      if (!res.body) throw new Error("Streaming body unavailable.");
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -220,7 +234,6 @@ export function AgentStudioWorkspace({
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to get a response.";
       setChatError(msg);
-      // Remove empty assistant bubble if nothing streamed
       setMessages((prev) =>
         prev.filter((m) => !(m.id === tempAssistantId && m.content.trim() === ""))
       );
@@ -234,13 +247,13 @@ export function AgentStudioWorkspace({
     const res = await fetch(`/api/agents/${agent.id}/chat`, { method: "DELETE" });
     if (res.ok) {
       setMessages([]);
+      toast({ type: "info", title: "Conversation cleared" });
     }
   }
 
-  async function handleSaveSettings(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSaveSettings(e?: React.FormEvent) {
+    if (e) e.preventDefault();
     setSavingSettings(true);
-    setSaveNotice(null);
 
     try {
       const res = await fetch(`/api/agents/${agent.id}`, {
@@ -263,14 +276,16 @@ export function AgentStudioWorkspace({
       if (!res.ok) throw new Error(data.error || "Failed to update agent.");
 
       setAgent(data.agent);
-      setSaveNotice({
-        type: "ok",
-        text: "Agent skills, tone, and connections saved. Test immediately in the Playground!",
+      toast({
+        type: "success",
+        title: "Agent settings saved",
+        description: "Updated model, tone, and instructions are live in the chat.",
       });
     } catch (err) {
-      setSaveNotice({
+      toast({
         type: "error",
-        text: err instanceof Error ? err.message : "Could not save changes.",
+        title: "Save failed",
+        description: err instanceof Error ? err.message : "Could not save changes.",
       });
     } finally {
       setSavingSettings(false);
@@ -285,6 +300,7 @@ export function AgentStudioWorkspace({
     try {
       const res = await fetch(`/api/agents/${agent.id}`, { method: "DELETE" });
       if (res.ok) {
+        toast({ type: "success", title: "Agent deleted" });
         router.push("/dashboard");
         router.refresh();
       }
@@ -294,19 +310,19 @@ export function AgentStudioWorkspace({
   }
 
   const starterPrompts = [
-    `Summarize the key policies and guidelines in our connected ${agent.department} Drive documents.`,
-    `What details are covered in our connected files, and how can you assist me today?`,
-    `If someone asks about a topic not covered in our Drive docs, how will you respond?`,
+    `Summarize the key policies in our connected ${agent.department} Drive documents.`,
+    `What topics are covered in our connected files, and how can you help today?`,
+    `If a detail isn't in our Google Drive docs, how will you respond?`,
   ];
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-5 flex flex-col gap-5">
-      {/* Top Agent Header Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#111114] px-5 py-4">
-        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+    <div className="mx-auto max-w-[1480px] px-4 sm:px-6 py-5 flex flex-col gap-4">
+      {/* Top Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] px-4 py-3.5">
+        <div className="flex items-center gap-3 min-w-0">
           <Link
             href="/dashboard"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white transition"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/10 transition"
             title="Back to Dashboard"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -314,33 +330,27 @@ export function AgentStudioWorkspace({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold text-white truncate">{agent.name}</h1>
+              <h1 className="text-base sm:text-lg font-semibold truncate">{agent.name}</h1>
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${deptTpl.badgeClass}`}
               >
                 {agent.department}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-300">
                 <Lock className="h-2.5 w-2.5" />
-                Grounded Human Tone
+                Grounded
               </span>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
-              <span className="inline-flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-indigo-400" />
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
+              <span className="inline-flex items-center gap-1">
+                <Cpu className="h-3.5 w-3.5 text-indigo-500" />
                 {agent.model_connection
                   ? `${agent.model_connection.provider} / ${agent.model_connection.model_name}`
-                  : "No model connected"}
+                  : "No model"}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Database className="h-3.5 w-3.5 text-emerald-400" />
-                {agent.database_connection
-                  ? agent.database_connection.label
-                  : "Supabase Free pgvector"}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <FolderGit2 className="h-3.5 w-3.5 text-amber-400" />
-                {syncedSourceCount} synced source(s) · {totalChunks} chunks
+              <span className="inline-flex items-center gap-1">
+                <FolderGit2 className="h-3.5 w-3.5 text-emerald-500" />
+                {syncedSourceCount} synced · {totalChunks} chunks
               </span>
             </div>
           </div>
@@ -351,66 +361,86 @@ export function AgentStudioWorkspace({
             type="button"
             onClick={handleClearChat}
             disabled={messages.length === 0 || streaming}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] px-3 py-2 text-xs font-medium text-zinc-300 transition cursor-pointer disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-white/10 px-3 py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/10 transition cursor-pointer disabled:opacity-40"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             New Chat
           </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((d) => !d)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-white/10 px-3 py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/10 transition cursor-pointer"
+          >
+            {drawerOpen ? (
+              <>
+                <PanelRightClose className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Hide Inspector</span>
+              </>
+            ) : (
+              <>
+                <PanelRightOpen className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Open Inspector</span>
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={handleDeleteAgent}
             disabled={deletingAgent}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-medium text-rose-300 transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-300 transition cursor-pointer disabled:opacity-50"
           >
             {deletingAgent ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Trash2 className="h-3.5 w-3.5" />
             )}
-            Delete
           </button>
         </div>
       </div>
 
       {justCreated && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
           <span>
-            <strong>{agent.name}</strong> is ready! Connect your Google Drive folder, Doc, or Sheet
-            in the Memory panel on the right, then test live grounded replies here.
+            <strong>{agent.name}</strong> is live! Connect a Google Drive folder, Doc, or Sheet in
+            the Inspector drawer on the right, then test grounded replies here.
           </span>
         </div>
       )}
 
-      {/* Main Split Workspace: Live Playground (Left) + Memory & Skills Drawer (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LIVE PLAYGROUND */}
-        <div className="lg:col-span-7 xl:col-span-8 flex flex-col rounded-2xl border border-white/[0.08] bg-[#111114] h-[calc(100vh-225px)] min-h-[540px] overflow-hidden">
-          <div className="border-b border-white/[0.07] px-5 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-medium text-white">
-              <MessageSquareText className="h-4 w-4 text-indigo-400" />
-              Live Agent Playground
-            </div>
-            <span className="text-[11px] text-zinc-400">
+      {/* Split-Screen Playground */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Main Chat Area */}
+        <div
+          className={cn(
+            "flex flex-col rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] h-[calc(100vh-205px)] min-h-[540px] overflow-hidden transition-all",
+            drawerOpen ? "lg:col-span-7 xl:col-span-8" : "lg:col-span-12"
+          )}
+        >
+          <div className="border-b border-zinc-200 dark:border-white/10 px-5 py-3 flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold">
+              <MessageSquareText className="h-4 w-4 text-indigo-500" />
+              Live Chat Playground
+            </span>
+            <span className="text-[11px] text-zinc-500">
               Warmth {agent.tone_warmth}% · Conciseness {agent.tone_conciseness}% · Politeness{" "}
               {agent.tone_politeness}%
             </span>
           </div>
 
-          {/* Messages Viewport */}
-          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto py-8">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 mb-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg mb-4">
                   <Bot className="h-6 w-6" />
                 </div>
-                <h2 className="text-base font-semibold text-white">
-                  Test {agent.name} in real time
-                </h2>
-                <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">
+                <h2 className="text-base font-semibold">Test {agent.name} in real time</h2>
+                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   {totalChunks > 0
-                    ? `Connected to ${totalChunks} indexed Google Drive memory chunks. Ask a question to verify natural human tone and real document citations.`
-                    : "Connect and sync a Google Drive folder, Doc, or Sheet on the right panel to test RAG grounding—or say hello now to test your agent's tone."}
+                    ? `Grounded in ${totalChunks} indexed Google Drive chunks. Ask any question to inspect retrieved sources.`
+                    : "Connect & sync a Google Drive folder in the Inspector drawer, or say hello to test tone."}
                 </p>
 
                 <div className="mt-6 w-full space-y-2">
@@ -419,10 +449,10 @@ export function AgentStudioWorkspace({
                       key={prompt}
                       type="button"
                       onClick={() => handleSendMessage(prompt)}
-                      className="w-full text-left rounded-xl border border-white/[0.08] bg-[#0b0b0e] hover:border-indigo-500/40 hover:bg-indigo-500/[0.05] px-4 py-2.5 text-xs text-zinc-300 transition cursor-pointer flex items-center justify-between gap-2"
+                      className="w-full text-left rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] hover:border-indigo-500/50 px-4 py-2.5 text-xs transition cursor-pointer flex items-center justify-between gap-2"
                     >
                       <span>{prompt}</span>
-                      <Sparkles className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+                      <Sparkles className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -430,97 +460,135 @@ export function AgentStudioWorkspace({
             ) : (
               messages.map((msg) => {
                 const isUser = msg.role === "user";
+                const showAllSources = Boolean(expandedSourcesMsg[msg.id]);
+
                 return (
                   <div
                     key={msg.id}
-                    className={cn("flex flex-col gap-2", isUser ? "items-end" : "items-start")}
+                    className={cn(
+                      "flex items-start gap-3",
+                      isUser ? "flex-row-reverse" : "flex-row"
+                    )}
                   >
+                    {/* Avatar */}
                     <div
                       className={cn(
-                        "max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
                         isUser
-                          ? "bg-indigo-500 text-white rounded-br-sm"
-                          : "bg-[#17171c] border border-white/[0.08] text-zinc-100 rounded-bl-sm"
+                          ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                          : "bg-gradient-to-br from-indigo-500 to-violet-600 text-white"
                       )}
                     >
-                      {isUser ? (
-                        <p className="whitespace-pre-wrap">{msg.content}</p>
-                      ) : msg.content ? (
-                        <div className="prose prose-invert prose-sm max-w-none prose-p:leading-relaxed prose-pre:bg-[#0b0b0e] prose-code:text-indigo-300">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
-                        </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
-                          Searching Drive memory & drafting a thoughtful reply...
-                        </span>
-                      )}
+                      {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                     </div>
 
-                    {/* Transparent Source Citations */}
-                    {!isUser && msg.citations && msg.citations.length > 0 && (
-                      <div className="max-w-[88%] space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[10px] uppercase tracking-wider text-zinc-500 mr-1">
-                            Verified Sources:
+                    {/* Message Bubble + Copy + Sources Retrieved */}
+                    <div
+                      className={cn(
+                        "flex flex-col gap-2 max-w-[84%]",
+                        isUser ? "items-end" : "items-start"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "group relative rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                          isUser
+                            ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-tr-sm"
+                            : "bg-zinc-50 dark:bg-[#18181B] border border-zinc-200 dark:border-white/10 rounded-tl-sm"
+                        )}
+                      >
+                        {isUser ? (
+                          <p className="whitespace-pre-wrap">{msg.content}</p>
+                        ) : msg.content ? (
+                          <div className="prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-900 prose-pre:text-zinc-100 prose-code:text-indigo-500 dark:prose-code:text-indigo-300">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              {msg.content}
+                            </ReactMarkdown>
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 text-xs text-zinc-500">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-500" />
+                            Searching Google Drive memory...
                           </span>
-                          {msg.citations.map((cit) => {
-                            const key = `${msg.id}-${cit.index}`;
-                            const isOpen = expandedCitation === key;
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                onClick={() => setExpandedCitation(isOpen ? null : key)}
-                                className={cn(
-                                  "inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] transition cursor-pointer",
-                                  isOpen
-                                    ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
-                                    : "border-white/10 bg-[#0b0b0e] text-zinc-300 hover:border-white/25"
-                                )}
-                              >
-                                <FileText className="h-3 w-3 text-indigo-400" />
-                                <span className="max-w-[180px] truncate">{cit.sourceFileName}</span>
-                                <span className="font-mono text-[10px] text-emerald-400">
-                                  {Math.round(cit.similarity * 100)}%
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
+                        )}
 
-                        {msg.citations.map((cit) => {
-                          const key = `${msg.id}-${cit.index}`;
-                          if (expandedCitation !== key) return null;
-                          return (
-                            <div
-                              key={`preview-${key}`}
-                              className="rounded-xl border border-indigo-500/25 bg-[#0b0b0e] p-3 text-xs text-zinc-300 space-y-1.5"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-medium text-indigo-200">
-                                  {cit.sourceFileName} · Section #{cit.chunkIndex + 1}
-                                </span>
-                                {cit.sourceFileUrl && (
-                                  <a
-                                    href={cit.sourceFileUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300"
-                                  >
-                                    Open in Drive
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-zinc-400 leading-relaxed whitespace-pre-wrap">
-                                &ldquo;{cit.excerpt}&rdquo;
-                              </p>
-                            </div>
-                          );
-                        })}
+                        {!isUser && msg.content && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyMessage(msg.id, msg.content)}
+                            title="Copy response"
+                            className="mt-2 inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-indigo-500 transition cursor-pointer"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-500" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                Copy
+                              </>
+                            )}
+                          </button>
+                        )}
                       </div>
-                    )}
+
+                      {/* Expandable "Sources Retrieved" pills */}
+                      {!isUser && msg.citations && msg.citations.length > 0 && (
+                        <div className="w-full space-y-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedSourcesMsg((prev) => ({
+                                ...prev,
+                                [msg.id]: !prev[msg.id],
+                              }))
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-200 hover:bg-indigo-500/15 transition cursor-pointer"
+                          >
+                            <FileText className="h-3 w-3" />
+                            Sources Retrieved ({msg.citations.length})
+                          </button>
+
+                          {showAllSources && (
+                            <div className="space-y-2">
+                              {msg.citations.map((cit) => (
+                                <div
+                                  key={`${msg.id}-${cit.index}`}
+                                  className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#09090B] p-3 text-xs space-y-1"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-indigo-600 dark:text-indigo-300">
+                                      📄 {cit.sourceFileName} · Section #{cit.chunkIndex + 1}
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+                                        {Math.round(cit.similarity * 100)}% match
+                                      </span>
+                                      {cit.sourceFileUrl && (
+                                        <a
+                                          href={cit.sourceFileUrl}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="inline-flex items-center gap-1 text-[11px] text-indigo-500 hover:underline"
+                                        >
+                                          Drive
+                                          <ExternalLink className="h-3 w-3" />
+                                        </a>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                    &ldquo;{cit.excerpt}&rdquo;
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })
@@ -529,19 +597,19 @@ export function AgentStudioWorkspace({
           </div>
 
           {chatError && (
-            <div className="mx-5 mb-3 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
-              <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+            <div className="mx-5 mb-3 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200">
+              <AlertCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
               <span>{chatError}</span>
             </div>
           )}
 
-          {/* Chat Composer */}
+          {/* Composer */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="border-t border-white/[0.07] bg-[#0d0d10] p-3.5"
+            className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d10] p-3.5"
           >
             <div className="flex items-end gap-2.5">
               <textarea
@@ -554,14 +622,13 @@ export function AgentStudioWorkspace({
                     handleSendMessage();
                   }
                 }}
-                placeholder={`Ask ${agent.name} anything grounded in your connected Google Drive...`}
-                className="flex-1 resize-none rounded-xl border border-white/10 bg-[#141418] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-indigo-500/60 focus:outline-none max-h-36"
+                placeholder={`Ask ${agent.name} anything grounded in Google Drive...`}
+                className="flex-1 resize-none rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#18181B] px-4 py-2.5 text-sm placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none max-h-36"
               />
               <button
                 type="submit"
                 disabled={streaming || !input.trim()}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 text-white transition cursor-pointer"
-                title="Send message"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 disabled:opacity-40 text-white transition cursor-pointer"
               >
                 {streaming ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -573,197 +640,59 @@ export function AgentStudioWorkspace({
           </form>
         </div>
 
-        {/* RIGHT STUDIO PANEL: Drive Memory & Skills/Tone Editor */}
-        <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border border-white/[0.08] bg-[#111114] overflow-hidden flex flex-col max-h-[calc(100vh-225px)] min-h-[540px]">
-          {/* Tabs */}
-          <div className="grid grid-cols-2 border-b border-white/[0.07] bg-[#0d0d10] p-1.5 gap-1">
-            <button
-              type="button"
-              onClick={() => setRightTab("memory")}
-              className={cn(
-                "flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-medium transition cursor-pointer",
-                rightTab === "memory"
-                  ? "bg-white/10 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
-              )}
-            >
-              <FolderGit2 className="h-3.5 w-3.5 text-emerald-400" />
-              Drive Memory ({sources.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setRightTab("settings")}
-              className={cn(
-                "flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-medium transition cursor-pointer",
-                rightTab === "settings"
-                  ? "bg-white/10 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
-              )}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-400" />
-              Skills & Tone
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4">
-            {rightTab === "memory" ? (
-              <DriveMemoryPanel
-                agentId={agent.id}
-                department={agent.department}
-                initialSources={sources}
-                initialGoogleStatus={googleStatus}
-                onSourcesChange={setSources}
-                driveConnectedBanner={driveConnectedBanner}
-                driveErrorBanner={driveErrorBanner}
-              />
-            ) : (
-              <form onSubmit={handleSaveSettings} className="space-y-4">
-                {saveNotice && (
-                  <div
-                    className={cn(
-                      "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs",
-                      saveNotice.type === "ok"
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                        : "border-rose-500/30 bg-rose-500/10 text-rose-200"
-                    )}
-                  >
-                    {saveNotice.type === "ok" ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                    ) : (
-                      <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
-                    )}
-                    <span>{saveNotice.text}</span>
-                  </div>
+        {/* Collapsible Right Inspector Drawer */}
+        {drawerOpen && (
+          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] overflow-hidden flex flex-col max-h-[calc(100vh-205px)] min-h-[540px]">
+            <div className="grid grid-cols-2 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d10] p-1.5 gap-1">
+              <button
+                type="button"
+                onClick={() => setRightTab("memory")}
+                className={cn(
+                  "flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-medium transition cursor-pointer",
+                  rightTab === "memory"
+                    ? "bg-white dark:bg-[#18181B] shadow-sm text-zinc-950 dark:text-white"
+                    : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
                 )}
+              >
+                <FolderGit2 className="h-3.5 w-3.5 text-emerald-500" />
+                Drive Memory ({sources.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setRightTab("settings")}
+                className={cn(
+                  "flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-medium transition cursor-pointer",
+                  rightTab === "settings"
+                    ? "bg-white dark:bg-[#18181B] shadow-sm text-zinc-950 dark:text-white"
+                    : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                )}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                Model &amp; Tone
+              </button>
+            </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Agent Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#0b0b0e] px-3 py-2 text-xs text-white focus:border-indigo-500/60 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Role Summary
-                  </label>
-                  <input
-                    type="text"
-                    value={editRoleSummary}
-                    onChange={(e) => setEditRoleSummary(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#0b0b0e] px-3 py-2 text-xs text-white focus:border-indigo-500/60 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Role Instructions & Skills
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={editInstructions}
-                    onChange={(e) => setEditInstructions(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#0b0b0e] px-3 py-2 text-xs text-white leading-relaxed focus:border-indigo-500/60 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Department Rules & Escalation Boundaries
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={editRules}
-                    onChange={(e) => setEditRules(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#0b0b0e] px-3 py-2 text-xs text-white leading-relaxed focus:border-indigo-500/60 focus:outline-none"
-                  />
-                </div>
-
-                {/* Conversational Style Controls */}
-                <div className="rounded-xl border border-white/[0.08] bg-[#0b0b0e] p-3.5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                      <HeartHandshake className="h-3.5 w-3.5 text-emerald-400" />
-                      Human Tone Controls
-                    </span>
-                    <span className="text-[10px] text-emerald-300">Grounding Locked</span>
-                  </div>
-
+            <div className="flex-1 overflow-y-auto p-4">
+              {rightTab === "memory" ? (
+                <DriveMemoryPanel
+                  agentId={agent.id}
+                  department={agent.department}
+                  initialSources={sources}
+                  initialGoogleStatus={googleStatus}
+                  onSourcesChange={setSources}
+                  driveConnectedBanner={driveConnectedBanner}
+                  driveErrorBanner={driveErrorBanner}
+                />
+              ) : (
+                <form onSubmit={handleSaveSettings} className="space-y-4">
                   <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-zinc-400">Warmth</span>
-                      <span className="font-mono text-indigo-300">{editWarmth}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={10}
-                      max={100}
-                      value={editWarmth}
-                      onChange={(e) => setEditWarmth(Number(e.target.value))}
-                      className="w-full cursor-pointer"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-zinc-400">Conciseness</span>
-                      <span className="font-mono text-indigo-300">{editConciseness}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={10}
-                      max={100}
-                      value={editConciseness}
-                      onChange={(e) => setEditConciseness(Number(e.target.value))}
-                      className="w-full cursor-pointer"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-zinc-400">Politeness & Empathy</span>
-                      <span className="font-mono text-indigo-300">{editPoliteness}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={20}
-                      max={100}
-                      value={editPoliteness}
-                      onChange={(e) => setEditPoliteness(Number(e.target.value))}
-                      className="w-full cursor-pointer"
-                    />
-                  </div>
-
-                  <label className="flex items-center justify-between pt-1 cursor-pointer">
-                    <span className="text-[11px] text-zinc-300">Show inline source citations</span>
-                    <input
-                      type="checkbox"
-                      checked={editShowCitations}
-                      onChange={(e) => setEditShowCitations(e.target.checked)}
-                      className="h-3.5 w-3.5 accent-indigo-500"
-                    />
-                  </label>
-                </div>
-
-                {/* Model & DB Selectors */}
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1">
-                      AI Model Connection (BYOM)
-                    </label>
+                    <label className="block text-xs font-medium mb-1">Switch LLM Model</label>
                     <select
                       value={editModelId}
                       onChange={(e) => setEditModelId(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#0b0b0e] px-3 py-2 text-xs text-white"
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs"
                     >
-                      <option value="">-- Select a saved model --</option>
+                      <option value="">-- Select saved model --</option>
                       {savedModels.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.label} ({m.provider}: {m.model_name})
@@ -773,15 +702,13 @@ export function AgentStudioWorkspace({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1">
-                      Vector Database (BYOD / Default)
-                    </label>
+                    <label className="block text-xs font-medium mb-1">Vector Database</label>
                     <select
                       value={editDbId}
                       onChange={(e) => setEditDbId(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#0b0b0e] px-3 py-2 text-xs text-white"
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs"
                     >
-                      <option value="">Default Supabase Free Tier (pgvector)</option>
+                      <option value="">Default Supabase pgvector</option>
                       {savedDatabases.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.label} ({d.vector_table_name})
@@ -789,24 +716,104 @@ export function AgentStudioWorkspace({
                       ))}
                     </select>
                   </div>
-                </div>
 
-                <button
-                  type="submit"
-                  disabled={savingSettings}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-4 py-2.5 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-60"
-                >
-                  {savingSettings ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Save className="h-3.5 w-3.5" />
-                  )}
-                  Save Changes
-                </button>
-              </form>
-            )}
+                  <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] p-3.5 space-y-3">
+                    <span className="text-xs font-semibold flex items-center gap-1.5">
+                      <HeartHandshake className="h-3.5 w-3.5 text-emerald-500" />
+                      Human Tone &amp; Temperature Controls
+                    </span>
+
+                    {[
+                      { label: "Warmth", val: editWarmth, set: setEditWarmth, min: 10 },
+                      { label: "Conciseness", val: editConciseness, set: setEditConciseness, min: 10 },
+                      { label: "Politeness", val: editPoliteness, set: setEditPoliteness, min: 20 },
+                    ].map((s) => (
+                      <div key={s.label}>
+                        <div className="flex justify-between text-[11px] mb-1">
+                          <span className="text-zinc-500">{s.label}</span>
+                          <span className="font-mono text-indigo-500">{s.val}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={s.min}
+                          max={100}
+                          value={s.val}
+                          onChange={(e) => s.set(Number(e.target.value))}
+                          className="w-full cursor-pointer"
+                        />
+                      </div>
+                    ))}
+
+                    <label className="flex items-center justify-between pt-1 cursor-pointer">
+                      <span className="text-[11px]">Show source citations</span>
+                      <input
+                        type="checkbox"
+                        checked={editShowCitations}
+                        onChange={(e) => setEditShowCitations(e.target.checked)}
+                        className="h-3.5 w-3.5 accent-indigo-500"
+                      />
+                    </label>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Agent Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Role Summary</label>
+                    <input
+                      type="text"
+                      value={editRoleSummary}
+                      onChange={(e) => setEditRoleSummary(e.target.value)}
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium mb-1">System Instructions</label>
+                    <textarea
+                      rows={4}
+                      required
+                      value={editInstructions}
+                      onChange={(e) => setEditInstructions(e.target.value)}
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs leading-relaxed"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Guardrails</label>
+                    <textarea
+                      rows={3}
+                      value={editRules}
+                      onChange={(e) => setEditRules(e.target.value)}
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs leading-relaxed"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingSettings}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2.5 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-60"
+                  >
+                    {savingSettings ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Save className="h-3.5 w-3.5" />
+                    )}
+                    Save Inspector Changes
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
