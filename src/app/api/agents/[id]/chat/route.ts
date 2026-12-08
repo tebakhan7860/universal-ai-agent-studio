@@ -33,6 +33,20 @@ export async function POST(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Enforce suspended-user check before allowing chat or RAG queries
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileRow?.status === "Suspended") {
+    return NextResponse.json(
+      { error: "Your account is currently suspended. Please contact the workspace administrator." },
+      { status: 403 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -266,6 +280,20 @@ export async function DELETE(
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Enforce suspended-user check before allowing chat or RAG queries
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileRow?.status === "Suspended") {
+    return NextResponse.json(
+      { error: "Your account is currently suspended. Please contact the workspace administrator." },
+      { status: 403 }
+    );
   }
 
   const { error } = await supabase

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { logPlatformActivity } from "@/lib/audit";
 
 const updateAgentSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
@@ -132,6 +133,13 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { data: existingAgent } = await supabase
+    .from("agents")
+    .select("name, department")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("agents")
     .delete()
@@ -141,6 +149,14 @@ export async function DELETE(
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+
+  await logPlatformActivity(supabase, {
+    userId: user.id,
+    userEmail: user.email,
+    eventType: "agent_deleted",
+    summary: `Deleted agent "${existingAgent?.name || id}"`,
+    metadata: { agent_id: id, department: existingAgent?.department ?? null },
+  });
 
   return NextResponse.json({ ok: true });
 }

@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSuperAdminEmail } from "@/lib/admin";
 import { DashboardShell } from "@/components/DashboardShell";
+import { SuspendedAccountView } from "@/components/SuspendedAccountView";
 
 export default async function DashboardLayout({
   children,
@@ -17,10 +19,10 @@ export default async function DashboardLayout({
     redirect("/login?redirectTo=/dashboard");
   }
 
-  const [{ data: profile }, { data: googleToken }] = await Promise.all([
+  const [{ data: profile }, { data: googleToken }, { data: announcement }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name, email, company_name")
+      .select("full_name, email, company_name, status")
       .eq("id", user.id)
       .maybeSingle(),
     supabase
@@ -28,7 +30,20 @@ export default async function DashboardLayout({
       .select("google_email")
       .eq("user_id", user.id)
       .maybeSingle(),
+    supabase
+      .from("global_announcements")
+      .select("id, message, variant")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
+
+  if (profile?.status === "Suspended") {
+    return <SuspendedAccountView email={profile.email ?? user.email ?? null} />;
+  }
+
+  const isAdmin = isSuperAdminEmail(user.email);
 
   return (
     <Suspense
@@ -49,6 +64,16 @@ export default async function DashboardLayout({
         companyName={profile?.company_name ?? null}
         googleConnected={Boolean(googleToken)}
         googleEmail={googleToken?.google_email ?? null}
+        isAdmin={isAdmin}
+        announcement={
+          announcement
+            ? {
+                id: announcement.id,
+                message: announcement.message,
+                variant: announcement.variant as "info" | "warning" | "success",
+              }
+            : null
+        }
       >
         {children}
       </DashboardShell>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { logPlatformActivity } from "@/lib/audit";
 
 const createAgentSchema = z.object({
   name: z.string().trim().min(2, "Agent name must be at least 2 characters").max(100),
@@ -95,6 +96,14 @@ export async function POST(request: Request) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    await logPlatformActivity(supabase, {
+      userId: user.id,
+      userEmail: user.email,
+      eventType: "agent_created",
+      summary: `Created ${v.department} agent "${v.name}"`,
+      metadata: { agent_id: data.id, department: v.department },
+    });
 
     return NextResponse.json({ agent: data }, { status: 201 });
   } catch (err) {

@@ -12,10 +12,12 @@ import {
   Loader2,
   LogOut,
   Menu,
+  Megaphone,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Settings,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
@@ -29,6 +31,12 @@ interface DashboardShellProps {
   companyName: string | null;
   googleConnected: boolean;
   googleEmail: string | null;
+  isAdmin?: boolean;
+  announcement?: {
+    id: string;
+    message: string;
+    variant: "info" | "warning" | "success";
+  } | null;
   children: React.ReactNode;
 }
 
@@ -38,6 +46,8 @@ export function DashboardShell({
   companyName,
   googleConnected,
   googleEmail,
+  isAdmin = false,
+  announcement = null,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
@@ -46,6 +56,7 @@ export function DashboardShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null);
 
   const currentView = searchParams.get("view") || "agents";
 
@@ -159,6 +170,28 @@ export function DashboardShell({
               </Link>
             );
           })}
+
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={() => setMobileOpen(false)}
+              title="Admin Console"
+              className={cn(
+                "mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition",
+                collapsed && !isMobile && "justify-center px-0"
+              )}
+            >
+              <span className="flex items-center gap-2.5">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                {(!collapsed || isMobile) && <span>Admin Console</span>}
+              </span>
+              {(!collapsed || isMobile) && (
+                <span className="rounded bg-indigo-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                  Admin
+                </span>
+              )}
+            </Link>
+          )}
         </nav>
       </div>
 
@@ -286,6 +319,31 @@ export function DashboardShell({
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/12 via-transparent to-transparent"
           />
+          {announcement && dismissedBannerId !== announcement.id && (
+            <div
+              className={cn(
+                "relative z-20 border-b px-4 py-2.5 text-xs flex items-center justify-between gap-3",
+                announcement.variant === "warning"
+                  ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+                  : announcement.variant === "success"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                  : "border-indigo-500/25 bg-indigo-500/10 text-indigo-800 dark:text-indigo-200"
+              )}
+            >
+              <div className="flex items-center gap-2 font-medium">
+                <Megaphone className="h-3.5 w-3.5 shrink-0" />
+                <span>{announcement.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDismissedBannerId(announcement.id)}
+                className="opacity-70 hover:opacity-100 cursor-pointer"
+                aria-label="Dismiss announcement"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
           <div className="relative z-10">{children}</div>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   type CustomDbRecord,
   type VectorChunkInsert,
 } from "@/lib/vector-store";
+import { logPlatformActivity } from "@/lib/audit";
 
 export const maxDuration = 60;
 
@@ -269,6 +270,18 @@ export async function POST(
     .eq("agent_id", agentId)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
+
+  const syncedOk = results.filter((r) => r.status === "synced");
+  if (syncedOk.length > 0) {
+    const totalChunks = syncedOk.reduce((sum, r) => sum + r.chunkCount, 0);
+    await logPlatformActivity(supabase, {
+      userId: user.id,
+      userEmail: user.email,
+      eventType: "drive_synced",
+      summary: `Synced ${syncedOk.length} Drive source(s) (${totalChunks} chunks) for "${agent.name}"`,
+      metadata: { agent_id: agentId, sources_synced: syncedOk.length, total_chunks: totalChunks },
+    });
+  }
 
   return NextResponse.json({ results, sources: updatedSources ?? [] });
 }

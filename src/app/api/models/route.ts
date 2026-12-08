@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { encryptSecret, getLastFour } from "@/lib/crypto";
+import { maskApiKeyLast4 } from "@/lib/admin";
+import { logPlatformActivity } from "@/lib/audit";
 
 const createModelSchema = z.object({
   label: z.string().trim().min(1).max(80),
@@ -44,6 +46,7 @@ export async function GET() {
     model_name: row.model_name,
     base_url: row.base_url,
     api_key_last4: row.api_key_last4,
+    masked_api_key: maskApiKeyLast4(row.api_key_last4),
     embedding_provider: row.embedding_provider,
     embedding_model: row.embedding_model,
     has_embedding_key: Boolean(row.embedding_api_key_encrypted),
@@ -104,8 +107,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    await logPlatformActivity(supabase, {
+      userId: user.id,
+      userEmail: user.email,
+      eventType: "model_key_added",
+      summary: `Connected ${v.provider} model (${v.model_name}) [${maskApiKeyLast4(getLastFour(v.api_key))}]`,
+      metadata: { provider: v.provider, model_name: v.model_name },
+    });
+
     return NextResponse.json(
-      { model: { ...data, has_embedding_key: Boolean(encryptedEmbKey) } },
+      {
+        model: {
+          ...data,
+          masked_api_key: maskApiKeyLast4(data.api_key_last4),
+          has_embedding_key: Boolean(encryptedEmbKey),
+        },
+      },
       { status: 201 }
     );
   } catch (err) {
