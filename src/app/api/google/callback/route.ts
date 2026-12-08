@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createGoogleOAuthClient } from "@/lib/google-drive";
 import { encryptSecret } from "@/lib/crypto";
 import { getAppUrl } from "@/lib/utils";
+import { sanitizeRedirectPath } from "@/lib/auth-helpers";
 
 function verifyState(state: string): { userId: string; returnTo: string; ts: number } | null {
   const parts = state.split(".");
@@ -37,17 +38,16 @@ export async function GET(request: Request) {
   const appUrl = getAppUrl();
 
   const parsedState = stateParam ? verifyState(stateParam) : null;
-  const returnTo =
-    parsedState?.returnTo && parsedState.returnTo.startsWith("/")
-      ? parsedState.returnTo
-      : "/dashboard";
+  const returnTo = sanitizeRedirectPath(parsedState?.returnTo, "/dashboard");
   const sep = returnTo.includes("?") ? "&" : "?";
 
   if (oauthError) {
+    const driveMsg =
+      oauthError === "access_denied"
+        ? "Google Drive access was denied (app may be in Testing mode). Add your Google email under Google Cloud Console -> OAuth consent screen -> Audience / Test users and retry."
+        : `Google Drive authorization cancelled: ${oauthError}`;
     return NextResponse.redirect(
-      `${appUrl}${returnTo}${sep}driveError=${encodeURIComponent(
-        `Google Drive authorization cancelled: ${oauthError}`
-      )}`
+      `${appUrl}${returnTo}${sep}driveError=${encodeURIComponent(driveMsg)}`
     );
   }
 

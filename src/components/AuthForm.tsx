@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Mail, Lock, User, Building2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { formatOAuthErrorMessage, sanitizeRedirectPath } from "@/lib/auth-helpers";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeProvider";
 
@@ -16,6 +17,10 @@ interface AuthFormProps {
 
 export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: AuthFormProps) {
   const router = useRouter();
+  const safeRedirectTo = sanitizeRedirectPath(
+    redirectTo,
+    mode === "signup" ? "/dashboard/welcome" : "/dashboard"
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -24,6 +29,22 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        if (window.location.hash && window.location.hash.includes("error=")) {
+          const hashParams = new URLSearchParams(window.location.hash.slice(1));
+          const hashErr = hashParams.get("error");
+          const hashDesc = hashParams.get("error_description");
+          const friendly = formatOAuthErrorMessage(hashErr, hashDesc);
+          if (friendly) setError(friendly);
+        }
+      } catch {
+        // ignore URL hash parsing errors
+      }
+    });
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,7 +83,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
               })
               .eq("id", data.user.id);
           }
-          router.push(mode === "signup" ? "/dashboard/welcome" : redirectTo);
+          router.push(mode === "signup" ? "/dashboard/welcome" : safeRedirectTo);
           router.refresh();
         } else {
           setNotice(
@@ -80,7 +101,7 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
           return;
         }
 
-        router.push(redirectTo);
+        router.push(safeRedirectTo);
         router.refresh();
       }
     } catch (err) {
@@ -103,12 +124,14 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
         provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-            redirectTo
+            safeRedirectTo
           )}`,
         },
       });
       if (oauthError) {
-        setError(oauthError.message);
+        setError(
+          formatOAuthErrorMessage("access_denied", oauthError.message) || oauthError.message
+        );
         setGoogleLoading(false);
       }
     } catch (err) {

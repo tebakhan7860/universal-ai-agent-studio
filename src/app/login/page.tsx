@@ -1,24 +1,26 @@
 import { AuthForm } from "@/components/AuthForm";
+import { formatOAuthErrorMessage, sanitizeRedirectPath } from "@/lib/auth-helpers";
 
 export const metadata = {
-  title: "Log In — AgentStudio",
+  title: "Log In — AI Agent Builder",
 };
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string; error?: string }>;
+  searchParams: Promise<{
+    redirectTo?: string;
+    error?: string;
+    error_description?: string;
+  }>;
 }) {
   const params = await searchParams;
-  const errorMsg =
-    params.error === "auth_callback_failed"
-      ? "Sign-in callback could not be completed. Please try signing in again."
-      : undefined;
+  const errorMsg = formatOAuthErrorMessage(params.error, params.error_description);
 
   return (
     <AuthForm
       mode="login"
-      redirectTo={params.redirectTo || "/dashboard"}
+      redirectTo={sanitizeRedirectPath(params.redirectTo, "/dashboard")}
       initialError={errorMsg}
     />
   );
