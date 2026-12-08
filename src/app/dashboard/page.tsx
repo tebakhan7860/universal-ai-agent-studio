@@ -20,7 +20,13 @@ export const metadata = {
   title: "Overview — AI Agent Builder",
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ section?: string }>;
+}) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const activeSection = resolvedParams?.section || "summary";
   const supabase = await createClient();
   const {
     data: { user },
@@ -101,8 +107,30 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {/* Sub-Section Quick Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "summary", label: "Workspace Summary" },
+          { id: "progress", label: "Setup Progress" },
+          { id: "activity", label: "Recent Activity" },
+        ].map((s) => (
+          <Link
+            key={s.id}
+            href={`/dashboard?section=${s.id}`}
+            prefetch={true}
+            className={
+              activeSection === s.id
+                ? "rounded-xl bg-brand-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-sm"
+                : "rounded-xl border border-[#FFE4D6] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50"
+            }
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
+
       {/* Guided Onboarding Stepper */}
-      {showOnboardingStepper && (
+      {(showOnboardingStepper || activeSection === "progress") && (
         <div className="rounded-3xl border border-[#FFE4D6] dark:border-orange-500/30 bg-white dark:bg-[#111113] p-6 shadow-[0_10px_30px_-14px_rgba(249,115,22,0.12)] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>

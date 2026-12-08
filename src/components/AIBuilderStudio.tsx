@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Bot,
   Check,
@@ -85,6 +86,8 @@ function suggestFromIdea(idea: string) {
 }
 
 export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section") || "merge";
   const [clientIdea, setClientIdea] = useState("");
   const [autoSuggested, setAutoSuggested] = useState(false);
   const [selectedRole, setSelectedRole] = useState("Support");
@@ -155,6 +158,29 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
 
   return (
     <div className="space-y-6">
+      {/* Sub-Section Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "merge", label: "Build & Merge" },
+          { id: "behavior", label: "Role & Behavior" },
+          { id: "preview", label: "Live Test Preview" },
+        ].map((s) => (
+          <Link
+            key={s.id}
+            href={`/dashboard/agents?section=${s.id}`}
+            prefetch={true}
+            className={cn(
+              "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all",
+              sectionParam === s.id
+                ? "border-transparent bg-brand-gradient text-white shadow-sm"
+                : "border-[#FFE4D6] bg-white text-slate-700 hover:bg-pink-50"
+            )}
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
+
       {/* Interactive Merge & Capability Builder */}
       <div className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-6 shadow-[0_10px_32px_-14px_rgba(236,72,153,0.12)] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

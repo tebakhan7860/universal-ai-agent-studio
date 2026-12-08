@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Bot,
   Check,
@@ -30,9 +31,18 @@ interface ChannelsDeploymentHubProps {
 
 export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubProps) {
   const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const channelParam = searchParams.get("channel");
+  const sectionParam = searchParams.get("section");
   const [selectedAgentId, setSelectedAgentId] = useState<string>(agents[0]?.id ?? "");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [activeChannelId, setActiveChannelId] = useState<string>("whatsapp");
+  const [localChannelId, setLocalChannelId] = useState<string>("whatsapp");
+  const activeChannelId = channelParam || localChannelId;
+  function setActiveChannelId(id: string) {
+    setLocalChannelId(id);
+    router.replace(`/dashboard/channels?channel=${id}`);
+  }
   const [connectedMap, setConnectedMap] = useState<Record<string, boolean>>({
     whatsapp: true,
     telegram: true,
@@ -161,6 +171,28 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
             Connect WhatsApp, Telegram, LinkedIn, X, Website Chat, and Share Link with live previews.
           </p>
+          {sectionParam && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[
+                { id: "installed", label: "Installed Extensions" },
+                { id: "directory", label: "App Directory" },
+                { id: "custom", label: "Custom Integrations" },
+              ].map((ext) => (
+                <Link
+                  key={ext.id}
+                  href={`/dashboard/channels?section=${ext.id}#extensions`}
+                  className={cn(
+                    "rounded-xl border px-3 py-1.5 text-xs font-semibold",
+                    sectionParam === ext.id
+                      ? "border-transparent bg-brand-gradient text-white"
+                      : "border-[#FFE4D6] bg-white text-slate-700 hover:bg-orange-50"
+                  )}
+                >
+                  {ext.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         <Link

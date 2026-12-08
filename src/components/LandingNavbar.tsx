@@ -15,6 +15,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Puzzle,
   Share2,
   UserCheck,
   X,
@@ -65,15 +66,6 @@ export function LandingNavbar({
             <BrandLogo href="/" />
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-zinc-400">
-            <a href="#modules" className="hover:text-orange-600 dark:hover:text-white transition-colors">
-              Workspace Flow
-            </a>
-            <a href="#live-demo" className="hover:text-pink-600 dark:hover:text-white transition-colors">
-              Preview
-            </a>
-          </nav>
-
           <div className="flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
 
@@ -96,11 +88,11 @@ export function LandingNavbar({
                   Sign In
                 </Link>
                 <Link
-                  href="/signup"
+                  href="/signup?redirectTo=/dashboard/welcome"
                   prefetch={true}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
                 >
-                  Start Free
+                  Get Started
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </>
@@ -141,25 +133,15 @@ export function LandingNavbar({
                   Home
                 </Link>
 
-                <Link
-                  href="/dashboard/profile"
-                  prefetch={true}
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-pink-50 hover:text-pink-700"
-                >
-                  <UserCheck className="h-4 w-4 text-pink-500" />
-                  Profile &amp; Portfolio
-                </Link>
-
-                <div className="my-2 border-t border-[#FFE4D6] dark:border-white/10" />
-
                 {[
+                  { label: "Profile & Portfolio", href: "/dashboard/profile", icon: UserCheck, color: "text-rose-500" },
                   { label: "Overview", href: "/dashboard", icon: LayoutDashboard, color: "text-emerald-600" },
-                  { label: "Knowledge Base", href: "/dashboard/knowledge-base", icon: Database, color: "text-orange-600" },
-                  { label: "AI Agent Builder", href: "/dashboard/agents", icon: Bot, color: "text-pink-600" },
-                  { label: "Connect LLM Model", href: "/dashboard/models", icon: Cpu, color: "text-amber-600" },
+                  { label: "Extensions", href: "/dashboard/channels#extensions", icon: Puzzle, color: "text-orange-500" },
+                  { label: "Knowledge Base & Idea", href: "/dashboard/knowledge-base", icon: Database, color: "text-orange-600" },
+                  { label: "AI Agent Builder", href: "/dashboard/agents", icon: Bot, color: "text-pink-500" },
+                  { label: "Connect AI Models", href: "/dashboard/models", icon: Cpu, color: "text-amber-500" },
                   { label: "Communication Channels", href: "/dashboard/channels", icon: Share2, color: "text-violet-600" },
-                  { label: "Reports & Analytics", href: "/dashboard/analytics", icon: BarChart3, color: "text-sky-600" },
+                  { label: "Reports & Analytics", href: "/dashboard/analytics", icon: BarChart3, color: "text-sky-500" },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (

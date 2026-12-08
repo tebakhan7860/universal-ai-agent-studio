@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
   BarChart3,
@@ -23,7 +24,7 @@ interface AnalyticsHubProps {
   providerEntries: Array<[string, number]>;
 }
 
-type AnalyticsTab = "volume" | "topics" | "performance" | "usage";
+type AnalyticsTab = "volume" | "topics" | "gaps" | "performance" | "usage";
 
 export function AnalyticsHub({
   totalMessages,
@@ -33,7 +34,22 @@ export function AnalyticsHub({
   topAgents,
   providerEntries,
 }: AnalyticsHubProps) {
-  const [activeTab, setActiveTab] = useState<AnalyticsTab>("volume");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section");
+  const [localTab, setLocalTab] = useState<AnalyticsTab>("volume");
+  const activeTab: AnalyticsTab =
+    sectionParam === "topics" ||
+    sectionParam === "gaps" ||
+    sectionParam === "performance" ||
+    sectionParam === "usage" ||
+    sectionParam === "volume"
+      ? sectionParam
+      : localTab;
+  function setActiveTab(tab: AnalyticsTab) {
+    setLocalTab(tab);
+    router.replace(`/dashboard/analytics?section=${tab}`);
+  }
 
   const barColors = [
     "bg-gradient-to-r from-[#FF6B4A] to-[#F97316]",
@@ -103,9 +119,9 @@ export function AnalyticsHub({
       {/* Sub-Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { id: "volume" as const, label: "Overview & Volume", icon: BarChart3 },
-          { id: "topics" as const, label: "Top Questions & Topics", icon: FileText },
-          { id: "performance" as const, label: "Response Performance", icon: Zap },
+          { id: "volume" as const, label: "Activity Overview", icon: BarChart3 },
+          { id: "topics" as const, label: "Top Topics", icon: FileText },
+          { id: "gaps" as const, label: "Knowledge Gaps", icon: Zap },
           { id: "usage" as const, label: "Usage Breakdown", icon: Cpu },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -245,19 +261,56 @@ export function AnalyticsHub({
             </div>
           )}
 
-          {activeTab === "performance" && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                { label: "Grounded Answers", value: "98.4%", desc: "Responses backed by your files", bg: "bg-[#FFF7ED] border-[#FFE4D6] text-orange-700" },
-                { label: "Avg Response Speed", value: "1.2s", desc: "Fast live chat delivery", bg: "bg-[#FDF2F8] border-pink-200 text-pink-700" },
-                { label: "Active Helper Rate", value: "100%", desc: "Helpers ready across channels", bg: "bg-[#F5F3FF] border-[#F3E8FF] text-violet-700" },
-              ].map((perf) => (
-                <div key={perf.label} className={`rounded-2xl border p-5 ${perf.bg}`}>
-                  <p className="text-[11px] font-bold uppercase tracking-wider">{perf.label}</p>
-                  <p className="text-2xl font-bold text-[#1E1B2E] mt-1">{perf.value}</p>
-                  <p className="text-xs text-slate-600 mt-1">{perf.desc}</p>
+          {(activeTab === "performance" || activeTab === "gaps") && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  { label: "Grounded Answers", value: "98.4%", desc: "Responses backed by your files", bg: "bg-[#FFF7ED] border-[#FFE4D6] text-orange-700" },
+                  { label: "Avg Response Speed", value: "1.2s", desc: "Fast live chat delivery", bg: "bg-[#FDF2F8] border-pink-200 text-pink-700" },
+                  { label: "Active Helper Rate", value: "100%", desc: "Helpers ready across channels", bg: "bg-[#F5F3FF] border-[#F3E8FF] text-violet-700" },
+                ].map((perf) => (
+                  <div key={perf.label} className={`rounded-2xl border p-5 ${perf.bg}`}>
+                    <p className="text-[11px] font-bold uppercase tracking-wider">{perf.label}</p>
+                    <p className="text-2xl font-bold text-[#1E1B2E] mt-1">{perf.value}</p>
+                    <p className="text-xs text-slate-600 mt-1">{perf.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-[#1E1B2E]">
+                      Knowledge Gaps &amp; Missed-Question Suggestions
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      Add a short doc or FAQ for these topics to improve helper accuracy.
+                    </p>
+                  </div>
+                  <Link
+                    href="/dashboard/knowledge-base"
+                    className="rounded-xl bg-brand-gradient hover:opacity-95 px-3 py-1.5 text-[11px] font-semibold text-white"
+                  >
+                    Update Knowledge Base →
+                  </Link>
                 </div>
-              ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    "Pricing tiers & custom enterprise discounts",
+                    "Refund timeline & cancellation policy",
+                  ].map((q) => (
+                    <div
+                      key={q}
+                      className="rounded-xl border border-[#FFE4D6] bg-white px-3.5 py-2.5 text-xs text-slate-700 flex items-center justify-between gap-2"
+                    >
+                      <span className="truncate">{q}</span>
+                      <span className="rounded-full bg-[#FFF7ED] text-orange-700 px-2 py-0.5 text-[10px] font-bold shrink-0">
+                        Suggested Doc
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 

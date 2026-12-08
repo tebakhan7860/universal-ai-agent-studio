@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Briefcase,
@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 import { useToast } from "./ToastProvider";
 
 interface ProfilePortfolioHubProps {
@@ -34,7 +35,14 @@ export function ProfilePortfolioHub({
   googleConnected,
 }: ProfilePortfolioHubProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
+  const sectionParam = searchParams.get("section");
+  const [localTab, setLocalTab] = useState<"profile" | "portfolio" | "identity">("profile");
+  const activeTab =
+    sectionParam === "portfolio" || sectionParam === "identity" || sectionParam === "profile"
+      ? sectionParam
+      : localTab;
   const [fullName, setFullName] = useState(initialFullName);
   const [companyName, setCompanyName] = useState(initialCompanyName);
   const [roleTitle, setRoleTitle] = useState("AI Workspace Owner");
@@ -107,6 +115,32 @@ export function ProfilePortfolioHub({
           Next: Overview
           <ArrowRight className="h-4 w-4" />
         </Link>
+      </div>
+
+      {/* Sub-Section Switcher */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "profile" as const, label: "My Profile" },
+          { id: "portfolio" as const, label: "Agent Portfolio" },
+          { id: "identity" as const, label: "Workspace Identity" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setLocalTab(tab.id);
+              router.replace(`/dashboard/profile?section=${tab.id}`);
+            }}
+            className={cn(
+              "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer",
+              activeTab === tab.id
+                ? "border-transparent bg-brand-gradient text-white shadow-sm"
+                : "border-[#FFE4D6] bg-white text-slate-700 hover:bg-pink-50"
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

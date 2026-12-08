@@ -9,6 +9,7 @@ import {
   Bot,
   Briefcase,
   CheckCircle2,
+  ChevronRight,
   Cpu,
   Database,
   HardDrive,
@@ -47,6 +48,17 @@ interface DashboardShellProps {
   children: React.ReactNode;
 }
 
+interface NavSection {
+  id: string;
+  label: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  iconColor: string;
+  active: boolean;
+  badge?: string;
+  subSections: Array<{ label: string; href: string }>;
+}
+
 export function DashboardShell({
   userEmail,
   fullName,
@@ -63,6 +75,12 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null);
+  // Closed by default; expands smoothly when clicked
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+
+  function toggleSection(id: string) {
+    setExpandedSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -76,60 +94,117 @@ export function DashboardShell({
     }
   }
 
-  // Clean icon + title navigation (no numbered boxes, Extensions elevated, zero Claim Offer)
-  const navItems = [
+  const navSections: NavSection[] = [
     {
+      id: "profile",
+      label: "Profile & Portfolio",
+      href: "/dashboard/profile",
+      icon: UserCheck,
+      iconColor: "text-rose-500",
+      active: pathname.startsWith("/dashboard/profile"),
+      subSections: [
+        { label: "My Profile", href: "/dashboard/profile?section=profile" },
+        { label: "Agent Portfolio", href: "/dashboard/profile?section=portfolio" },
+        { label: "Workspace Identity", href: "/dashboard/profile?section=identity" },
+      ],
+    },
+    {
+      id: "overview",
       label: "Overview",
       href: "/dashboard",
       icon: LayoutDashboard,
-      active: pathname === "/dashboard" || pathname === "/dashboard/welcome",
       iconColor: "text-emerald-600",
+      active: pathname === "/dashboard" || pathname === "/dashboard/welcome",
+      subSections: [
+        { label: "Workspace Summary", href: "/dashboard?section=summary" },
+        { label: "Setup Progress", href: "/dashboard?section=progress" },
+        { label: "Recent Activity", href: "/dashboard?section=activity" },
+      ],
     },
     {
+      id: "extensions",
       label: "Extensions",
-      href: "/dashboard/channels#extensions",
+      href: "/dashboard/channels?section=installed#extensions",
       icon: Puzzle,
-      active: false,
       iconColor: "text-orange-500",
+      active: false,
       badge: "6 Ready",
+      subSections: [
+        { label: "Installed Extensions", href: "/dashboard/channels?section=installed#extensions" },
+        { label: "App Directory", href: "/dashboard/channels?section=directory#extensions" },
+        { label: "Custom Integrations", href: "/dashboard/channels?section=custom#extensions" },
+      ],
     },
     {
-      label: "Knowledge Base",
+      id: "knowledge",
+      label: "Knowledge Base & Idea",
       href: "/dashboard/knowledge-base",
       icon: Database,
-      active: pathname.startsWith("/dashboard/knowledge-base"),
       iconColor: "text-orange-600",
+      active: pathname.startsWith("/dashboard/knowledge-base"),
+      subSections: [
+        { label: "Client Idea & Brief", href: "/dashboard/knowledge-base?section=idea" },
+        { label: "Organized Folders", href: "/dashboard/knowledge-base?section=folders" },
+        { label: "Synced Files & Search", href: "/dashboard/knowledge-base?section=search" },
+      ],
     },
     {
+      id: "builder",
       label: "AI Agent Builder",
       href: "/dashboard/agents",
       icon: Bot,
+      iconColor: "text-pink-500",
       active:
         pathname.startsWith("/dashboard/agents") ||
         pathname.startsWith("/dashboard/agent/") ||
         pathname.startsWith("/dashboard/create"),
-      iconColor: "text-pink-600",
+      subSections: [
+        { label: "Build & Merge", href: "/dashboard/agents?section=merge" },
+        { label: "Role & Behavior", href: "/dashboard/agents?section=behavior" },
+        { label: "Live Test Preview", href: "/dashboard/agents?section=preview" },
+      ],
     },
     {
-      label: "Connect LLM Model",
+      id: "models",
+      label: "Connect AI Models",
       href: "/dashboard/models",
       icon: Cpu,
+      iconColor: "text-amber-500",
       active: pathname.startsWith("/dashboard/models"),
-      iconColor: "text-amber-600",
+      subSections: [
+        { label: "AI Providers", href: "/dashboard/models?section=providers" },
+        { label: "Backup Model", href: "/dashboard/models?section=backup" },
+        { label: "Connection Status", href: "/dashboard/models?section=status" },
+      ],
     },
     {
+      id: "channels",
       label: "Communication Channels",
       href: "/dashboard/channels",
       icon: Share2,
-      active: pathname.startsWith("/dashboard/channels"),
       iconColor: "text-violet-600",
+      active: pathname.startsWith("/dashboard/channels"),
+      subSections: [
+        { label: "WhatsApp", href: "/dashboard/channels?channel=whatsapp" },
+        { label: "Telegram", href: "/dashboard/channels?channel=telegram" },
+        { label: "LinkedIn", href: "/dashboard/channels?channel=linkedin" },
+        { label: "X", href: "/dashboard/channels?channel=x" },
+        { label: "Website Chat", href: "/dashboard/channels?channel=webchat" },
+        { label: "Public Share Link", href: "/dashboard/channels?channel=sharelink" },
+      ],
     },
     {
+      id: "analytics",
       label: "Reports & Analytics",
       href: "/dashboard/analytics",
       icon: BarChart3,
+      iconColor: "text-sky-500",
       active: pathname.startsWith("/dashboard/analytics"),
-      iconColor: "text-sky-600",
+      subSections: [
+        { label: "Activity Overview", href: "/dashboard/analytics?section=volume" },
+        { label: "Top Topics", href: "/dashboard/analytics?section=topics" },
+        { label: "Knowledge Gaps", href: "/dashboard/analytics?section=gaps" },
+      ],
     },
   ];
 
@@ -137,8 +212,8 @@ export function DashboardShell({
 
   const sidebarContent = (isMobile: boolean) => (
     <div className="flex h-full flex-col justify-between bg-white dark:bg-[#0c0c0f] border-r border-[#FFE4D6] dark:border-white/10">
-      <div>
-        <div className="flex h-14 items-center justify-between px-4 border-b border-[#FFE4D6] dark:border-white/10">
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex h-14 shrink-0 items-center justify-between px-4 border-b border-[#FFE4D6] dark:border-white/10">
           {(!collapsed || isMobile) && <BrandLogo href="/dashboard" size="sm" />}
           {isMobile ? (
             <button
@@ -165,7 +240,7 @@ export function DashboardShell({
           )}
         </div>
 
-        <div className="p-3 space-y-1.5">
+        <div className="p-3 shrink-0">
           <Link
             href="/dashboard/create"
             prefetch={true}
@@ -179,59 +254,82 @@ export function DashboardShell({
             <Plus className="h-4 w-4 shrink-0" />
             {(!collapsed || isMobile) && <span>Start Your Journey</span>}
           </Link>
-
-          <Link
-            href="/dashboard/profile"
-            prefetch={true}
-            onClick={() => setMobileOpen(false)}
-            title="Profile / Portfolio"
-            className={cn(
-              "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors border",
-              pathname.startsWith("/dashboard/profile")
-                ? "bg-[#FDF2F8] border-pink-200 text-pink-700 font-semibold"
-                : "border-transparent text-slate-600 dark:text-zinc-400 hover:bg-pink-50/60 hover:text-pink-700",
-              collapsed && !isMobile && "justify-center px-0"
-            )}
-          >
-            <UserCheck className="h-4 w-4 shrink-0 text-pink-500" />
-            {(!collapsed || isMobile) && <span className="truncate">Profile / Portfolio</span>}
-          </Link>
         </div>
 
-        {/* Clean Icon + Title Navigation */}
-        <nav className="px-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
+        {/* Unnumbered Collapsible Sections */}
+        <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-1">
+          {navSections.map((section) => {
+            const Icon = section.icon;
+            const isExpanded = Boolean(expandedSections[section.id]);
+
             return (
-              <Link
-                key={item.label}
-                href={item.href}
-                prefetch={true}
-                onClick={() => setMobileOpen(false)}
-                title={item.label}
-                className={cn(
-                  "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors border",
-                  item.active
-                    ? "bg-[#FFF7ED] dark:bg-orange-500/15 border-[#FFE4D6] dark:border-orange-500/30 text-orange-700 dark:text-orange-300 font-semibold"
-                    : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-[#1E1B2E] dark:hover:text-white hover:bg-[#FFFBF9] dark:hover:bg-white/[0.05]",
-                  collapsed && !isMobile && "justify-center px-0"
-                )}
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon
+              <div key={section.id} className="space-y-0.5">
+                <div
+                  className={cn(
+                    "flex items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors border",
+                    section.active
+                      ? "bg-[#FFF7ED] dark:bg-orange-500/15 border-[#FFE4D6] dark:border-orange-500/30 text-orange-700 dark:text-orange-300 font-semibold"
+                      : "border-transparent text-slate-700 dark:text-zinc-300 hover:text-[#1E1B2E] dark:hover:text-white hover:bg-[#FFFBF9] dark:hover:bg-white/[0.05]",
+                    collapsed && !isMobile && "justify-center px-0"
+                  )}
+                >
+                  <Link
+                    href={section.href}
+                    prefetch={true}
+                    onClick={() => setMobileOpen(false)}
+                    title={section.label}
                     className={cn(
-                      "h-4 w-4 shrink-0",
-                      item.active ? "text-orange-600 dark:text-orange-300" : item.iconColor
+                      "flex items-center gap-2.5 min-w-0 flex-1",
+                      collapsed && !isMobile && "justify-center"
                     )}
-                  />
-                  {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
-                </span>
-                {(!collapsed || isMobile) && item.badge && (
-                  <span className="rounded-full bg-[#FFF7ED] border border-[#FFE4D6] px-1.5 py-0.5 text-[9px] font-bold text-orange-700 shrink-0">
-                    {item.badge}
-                  </span>
+                  >
+                    <Icon className={cn("h-4 w-4 shrink-0", section.iconColor)} />
+                    {(!collapsed || isMobile) && (
+                      <span className="truncate">{section.label}</span>
+                    )}
+                  </Link>
+
+                  {(!collapsed || isMobile) && (
+                    <div className="flex items-center gap-1 shrink-0">
+                      {section.badge && (
+                        <span className="rounded-full bg-[#FFF7ED] border border-[#FFE4D6] px-1.5 py-0.5 text-[9px] font-bold text-orange-700">
+                          {section.badge}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleSection(section.id)}
+                        aria-label={`Toggle ${section.label} sub-sections`}
+                        aria-expanded={isExpanded}
+                        className="rounded-md p-1 text-slate-400 hover:text-orange-600 hover:bg-orange-50 transition-colors cursor-pointer"
+                      >
+                        <ChevronRight
+                          className={cn(
+                            "h-3.5 w-3.5 transition-transform duration-150",
+                            isExpanded && "rotate-90 text-orange-600"
+                          )}
+                        />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {(!collapsed || isMobile) && isExpanded && (
+                  <div className="ml-5 pl-3 border-l border-[#FFE4D6] dark:border-white/10 space-y-0.5 py-0.5">
+                    {section.subSections.map((sub) => (
+                      <Link
+                        key={sub.label}
+                        href={sub.href}
+                        prefetch={true}
+                        onClick={() => setMobileOpen(false)}
+                        className="block rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-slate-600 dark:text-zinc-400 hover:bg-[#FFF7ED] hover:text-orange-700 transition-colors truncate"
+                      >
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
                 )}
-              </Link>
+              </div>
             );
           })}
 
@@ -247,12 +345,12 @@ export function DashboardShell({
               )}
             >
               <span className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-violet-600" />
                 {(!collapsed || isMobile) && <span>Admin Panel</span>}
               </span>
               {(!collapsed || isMobile) && (
                 <span className="rounded bg-violet-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                  Admin
+                  ADMIN
                 </span>
               )}
             </Link>
@@ -261,7 +359,7 @@ export function DashboardShell({
       </div>
 
       {/* Bottom Drive Status + Profile / Portfolio Card + Sign Out */}
-      <div className="p-3 space-y-2.5 border-t border-[#FFE4D6] dark:border-white/10">
+      <div className="p-3 space-y-2.5 border-t border-[#FFE4D6] dark:border-white/10 shrink-0">
         {(!collapsed || isMobile) && (
           <div className="rounded-xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#111113] px-3 py-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -376,9 +474,7 @@ export function DashboardShell({
               </Link>
               <span className="text-slate-300 dark:text-zinc-700">/</span>
               <span className="font-semibold text-[#1E1B2E] dark:text-white">
-                {pathname.startsWith("/dashboard/profile")
-                  ? "Profile & Portfolio"
-                  : navItems.find((n) => n.active)?.label || "Workspace"}
+                {navSections.find((n) => n.active)?.label || "Workspace"}
               </span>
             </div>
           </div>

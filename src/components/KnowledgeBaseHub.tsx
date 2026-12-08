@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -37,9 +38,20 @@ export function KnowledgeBaseHub({
   initialAgents,
 }: KnowledgeBaseHubProps) {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section");
   const [agents, setAgents] = useState<Agent[]>(initialAgents);
   const [syncingAgentId, setSyncingAgentId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<KBTab>("folders");
+  const [localTab, setLocalTab] = useState<KBTab>("folders");
+  const activeTab: KBTab =
+    sectionParam === "search"
+      ? "preview"
+      : sectionParam === "sync"
+      ? "sync"
+      : sectionParam === "folders" || sectionParam === "idea"
+      ? "folders"
+      : localTab;
+  const setActiveTab = setLocalTab;
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
   const [clientIdea, setClientIdea] = useState("");

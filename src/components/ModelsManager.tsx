@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
@@ -36,6 +38,8 @@ export function ModelsManager({
   initialDatabases,
 }: ModelsManagerProps) {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section") || "providers";
   const [models, setModels] = useState<ModelConnection[]>(initialModels);
   const [provider, setProvider] = useState<ModelProvider>("gemini");
   const [label, setLabel] = useState("My Gemini Free Tier");
@@ -147,14 +151,37 @@ export function ModelsManager({
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <div className="border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF7ED] dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2">
-          Connect LLM Model
+          Connect AI Models
         </span>
         <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
-          Connect Your LLM Model
+          Connect AI Models
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
           Pick Gemini, Groq, OpenAI, or Claude, verify your key, and set a backup model.
         </p>
+      </div>
+
+      {/* Sub-Section Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "providers", label: "AI Providers" },
+          { id: "backup", label: "Backup Model" },
+          { id: "status", label: "Connection Status" },
+        ].map((s) => (
+          <Link
+            key={s.id}
+            href={`/dashboard/models?section=${s.id}`}
+            prefetch={true}
+            className={cn(
+              "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all",
+              sectionParam === s.id
+                ? "border-transparent bg-brand-gradient text-white shadow-sm"
+                : "border-[#FFE4D6] bg-white text-slate-700 hover:bg-amber-50"
+            )}
+          >
+            {s.label}
+          </Link>
+        ))}
       </div>
 
       {/* Backup / Fallback Model Toggle */}
