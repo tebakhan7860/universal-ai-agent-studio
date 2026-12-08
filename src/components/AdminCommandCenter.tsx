@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
@@ -9,17 +10,27 @@ import {
   Bot,
   CheckCircle2,
   FolderGit2,
+  Home,
+  KeyRound,
+  LayoutDashboard,
   Loader2,
+  LogOut,
   Megaphone,
+  Menu,
   MessageSquareText,
+  Plus,
   Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { formatRelativeTime, cn } from "@/lib/utils";
+import { BrandLogo } from "./BrandLogo";
+import { ThemeToggle } from "./ThemeProvider";
+import { createClient } from "@/lib/supabase/client";
 import { useToast } from "./ToastProvider";
 
 export interface AdminUserRow {
@@ -79,7 +90,10 @@ export function AdminCommandCenter({
   initialAnnouncement,
   migrationMissing,
 }: AdminCommandCenterProps) {
+  const router = useRouter();
   const { toast } = useToast();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [users, setUsers] = useState<AdminUserRow[]>(initialUsers);
   const [logs, setLogs] = useState<AuditLogRow[]>(initialLogs);
   const [announcement, setAnnouncement] = useState<AnnouncementRow | null>(initialAnnouncement);
@@ -218,14 +232,143 @@ export function AdminCommandCenter({
     }
   }
 
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.push("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFAFA] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA]">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/15 via-transparent to-transparent"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-8">
+      {/* Sticky Top Bar with 3-Line Menu & Quick Switcher */}
+      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-white/10">
+        <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-100 dark:hover:bg-white/[0.09] cursor-pointer"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <BrandLogo href="/admin" size="sm" />
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
+              <ShieldCheck className="h-3 w-3" />
+              Super Admin
+            </span>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-1.5 text-xs font-medium">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Home
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              User Dashboard
+            </Link>
+            <Link
+              href="/dashboard/create"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create Agent
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-white/10 px-2.5 py-1.5 text-xs font-medium hover:text-rose-500 cursor-pointer"
+            >
+              {signingOut ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* 3-Line Slide-Out Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#0c0c0f] border-r border-zinc-200 dark:border-white/10 flex flex-col justify-between p-4 shadow-2xl">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-white/10">
+                <BrandLogo href="/" size="sm" />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <nav className="space-y-1">
+                <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
+                  <Home className="h-4 w-4 text-indigo-500" />
+                  Home / Landing Page
+                </Link>
+                <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
+                  <LayoutDashboard className="h-4 w-4 text-indigo-500" />
+                  User Dashboard
+                </Link>
+                <Link href="/dashboard/create" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
+                  <Plus className="h-4 w-4 text-emerald-500" />
+                  Create New Agent
+                </Link>
+                <Link href="/dashboard?view=drive" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
+                  <FolderGit2 className="h-4 w-4 text-amber-500" />
+                  Drive Memory
+                </Link>
+                <Link href="/dashboard?view=keys" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]">
+                  <KeyRound className="h-4 w-4 text-violet-500" />
+                  API Keys
+                </Link>
+                <Link href="/admin" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-3 py-2.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+                  <ShieldCheck className="h-4 w-4" />
+                  Admin Command Center
+                </Link>
+              </nav>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="w-full flex items-center gap-2.5 rounded-xl border border-zinc-200 dark:border-white/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-6">
           <div>

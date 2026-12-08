@@ -316,7 +316,7 @@ export function AgentStudioWorkspace({
   ];
 
   return (
-    <div className="mx-auto max-w-[1480px] px-4 sm:px-6 py-5 flex flex-col gap-4">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
       {/* Top Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] px-4 py-3.5">
         <div className="flex items-center gap-3 min-w-0">
@@ -415,7 +415,7 @@ export function AgentStudioWorkspace({
         {/* Main Chat Area */}
         <div
           className={cn(
-            "flex flex-col rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] h-[calc(100vh-205px)] min-h-[540px] overflow-hidden transition-all",
+            "flex flex-col rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] h-[540px] lg:h-[calc(100vh-205px)] overflow-hidden transition-all",
             drawerOpen ? "lg:col-span-7 xl:col-span-8" : "lg:col-span-12"
           )}
         >
@@ -642,7 +642,7 @@ export function AgentStudioWorkspace({
 
         {/* Collapsible Right Inspector Drawer */}
         {drawerOpen && (
-          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] overflow-hidden flex flex-col max-h-[calc(100vh-205px)] min-h-[540px]">
+          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] overflow-hidden flex flex-col lg:max-h-[calc(100vh-205px)] min-h-[420px]">
             <div className="grid grid-cols-2 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d10] p-1.5 gap-1">
               <button
                 type="button"

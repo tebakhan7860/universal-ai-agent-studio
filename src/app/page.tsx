@@ -6,24 +6,33 @@ import {
   Database,
   FolderGit2,
   Layers,
+  LayoutDashboard,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ThemeToggle } from "@/components/ThemeProvider";
+import { LandingNavbar } from "@/components/LandingNavbar";
 import { LandingInteractivePreview } from "@/components/LandingInteractivePreview";
 import { createClient } from "@/lib/supabase/server";
+import { isSuperAdminEmail } from "@/lib/admin";
 import { isSupabaseConfigured } from "@/lib/utils";
 
 export default async function LandingPage() {
   let isAuthenticated = false;
+  let isAdmin = false;
+  let userEmail: string | null = null;
+
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      isAuthenticated = Boolean(user);
+      if (user) {
+        isAuthenticated = true;
+        userEmail = user.email ?? null;
+        isAdmin = isSuperAdminEmail(user.email);
+      }
     } catch {
       isAuthenticated = false;
     }
@@ -37,61 +46,19 @@ export default async function LandingPage() {
         className="pointer-events-none fixed inset-x-0 top-0 h-[540px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/15 via-transparent to-transparent"
       />
 
-      {/* Sticky Glass Navbar */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-zinc-950/75 border-b border-zinc-200 dark:border-white/10">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 gap-4">
-          <BrandLogo href="/" />
-
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            <a href="#features" className="hover:text-zinc-950 dark:hover:text-white transition">
-              Features
-            </a>
-            <a href="#byom-rag" className="hover:text-zinc-950 dark:hover:text-white transition">
-              BYOM + Drive RAG
-            </a>
-            <a href="#security" className="hover:text-zinc-950 dark:hover:text-white transition">
-              Security
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-            {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-4 py-2 text-sm font-medium text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition"
-              >
-                Dashboard
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-zinc-100 dark:hover:bg-white/[0.08] px-3.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 transition"
-                >
-                  Log in
-                </Link>
-                <Link
-                  href="/signup"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-4 py-2 text-sm font-medium text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition"
-                >
-                  Start Free
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <LandingNavbar
+        isAuthenticated={isAuthenticated}
+        isAdmin={isAdmin}
+        userEmail={userEmail}
+      />
 
       <main className="relative z-10 flex-1">
         {/* Hero Section */}
         <section className="relative bg-grid-pattern border-b border-zinc-200 dark:border-white/10">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-24">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24">
             <div className="mx-auto max-w-3xl text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300 mb-6">
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 Free-Tier Multi-Tenant AI Studio • BYOM + Google Drive RAG
               </div>
 
@@ -111,20 +78,29 @@ export default async function LandingPage() {
                 , and get strictly verified answers with clickable citations.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+              {/* Quick Preview / Primary CTAs */}
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href={isAuthenticated ? "/dashboard/create" : "/signup"}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_30px_rgba(99,102,241,0.4)] transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_0_30px_rgba(99,102,241,0.4)] transition"
                 >
                   Create Your First Agent
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <a
-                  href="#live-demo"
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:bg-zinc-100 dark:hover:bg-[#18181B] px-6 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200 transition"
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:bg-zinc-100 dark:hover:bg-[#18181B] px-5 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200 transition"
                 >
-                  Explore Live Demo
-                </a>
+                  <LayoutDashboard className="h-4 w-4 text-indigo-500" />
+                  Open User Dashboard
+                </Link>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/10 hover:bg-indigo-500/20 px-4 py-3 text-sm font-medium text-indigo-700 dark:text-indigo-300 transition"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Admin Panel
+                </Link>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400">
@@ -149,7 +125,7 @@ export default async function LandingPage() {
         </section>
 
         {/* Bento Grid (4 Cards) */}
-        <section id="features" className="mx-auto max-w-6xl px-4 sm:px-6 py-24">
+        <section id="features" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
           <div id="byom-rag" className="max-w-2xl mb-12">
             <p className="text-xs font-semibold uppercase tracking-widest text-indigo-500">
               Built for Modern Teams
@@ -164,7 +140,6 @@ export default async function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            {/* Card 1: BYOM */}
             <div className="md:col-span-7 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-indigo-500/40 transition p-6 flex flex-col justify-between">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 mb-4">
@@ -198,7 +173,6 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            {/* Card 2: Google Drive Live Memory */}
             <div className="md:col-span-5 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-indigo-500/40 transition p-6 flex flex-col justify-between">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 mb-4">
@@ -225,7 +199,6 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            {/* Card 3: Department Templates */}
             <div className="md:col-span-5 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-indigo-500/40 transition p-6 flex flex-col justify-between">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-500 mb-4">
@@ -251,7 +224,6 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            {/* Card 4: AES-256 Vault Security */}
             <div
               id="security"
               className="md:col-span-7 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] hover:border-indigo-500/40 transition p-6 flex flex-col justify-between"
@@ -285,7 +257,7 @@ export default async function LandingPage() {
       </main>
 
       <footer className="border-t border-zinc-200 dark:border-white/10 py-8">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400">
           <BrandLogo href="/" size="sm" />
           <p>
             Universal BYOK + RAG AI Agent Studio · Built for 100% free-tier multi-tenant

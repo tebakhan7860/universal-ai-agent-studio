@@ -8,11 +8,13 @@ import {
   CheckCircle2,
   FolderGit2,
   HardDrive,
+  Home,
   KeyRound,
+  LayoutDashboard,
   Loader2,
   LogOut,
-  Menu,
   Megaphone,
+  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -74,10 +76,16 @@ export function DashboardShell({
 
   const navItems = [
     {
-      label: "My Agents",
+      label: "User Dashboard",
       href: "/dashboard",
-      icon: Bot,
+      icon: LayoutDashboard,
       active: pathname === "/dashboard" && currentView === "agents",
+    },
+    {
+      label: "Create New Agent",
+      href: "/dashboard/create",
+      icon: Plus,
+      active: pathname === "/dashboard/create",
     },
     {
       label: "Drive Memory",
@@ -86,7 +94,7 @@ export function DashboardShell({
       active: pathname === "/dashboard" && currentView === "drive",
     },
     {
-      label: "Model Keys",
+      label: "API Keys",
       href: "/dashboard?view=keys",
       icon: KeyRound,
       active: pathname === "/dashboard" && currentView === "keys",
@@ -105,12 +113,13 @@ export function DashboardShell({
     <div className="flex h-full flex-col justify-between bg-white dark:bg-[#0c0c0f] border-r border-zinc-200 dark:border-white/10">
       <div>
         {/* Workspace Header */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex h-14 items-center justify-between px-4 border-b border-zinc-200 dark:border-white/10">
           {(!collapsed || isMobile) && <BrandLogo href="/dashboard" size="sm" />}
           {isMobile ? (
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation drawer"
               className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -142,13 +151,26 @@ export function DashboardShell({
             )}
             title="New Agent"
           >
-            <Plus className="h-4 w-4 shrink-0" />
-            {(!collapsed || isMobile) && <span>New Agent</span>}
+            <Bot className="h-4 w-4 shrink-0" />
+            {(!collapsed || isMobile) && <span>+ New Agent</span>}
           </Link>
         </div>
 
         {/* Nav Links */}
         <nav className="px-3 space-y-1">
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            title="Home / Landing Page"
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.05] transition",
+              collapsed && !isMobile && "justify-center px-0"
+            )}
+          >
+            <Home className="h-4 w-4 shrink-0" />
+            {(!collapsed || isMobile) && <span>Home / Landing Page</span>}
+          </Link>
+
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -158,7 +180,7 @@ export function DashboardShell({
                 onClick={() => setMobileOpen(false)}
                 title={item.label}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition",
+                  "flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition",
                   item.active
                     ? "bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.05] border border-transparent",
@@ -175,7 +197,7 @@ export function DashboardShell({
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              title="Admin Console"
+              title="Admin Command Center"
               className={cn(
                 "mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition",
                 collapsed && !isMobile && "justify-center px-0"
@@ -183,7 +205,7 @@ export function DashboardShell({
             >
               <span className="flex items-center gap-2.5">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
-                {(!collapsed || isMobile) && <span>Admin Console</span>}
+                {(!collapsed || isMobile) && <span>Admin Command Center</span>}
               </span>
               {(!collapsed || isMobile) && (
                 <span className="rounded bg-indigo-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
@@ -195,7 +217,7 @@ export function DashboardShell({
         </nav>
       </div>
 
-      {/* Bottom Drive Status + Theme + Profile Card */}
+      {/* Bottom Drive Status + Profile Card + Sign Out */}
       <div className="p-3 space-y-2.5 border-t border-zinc-200 dark:border-white/10">
         {(!collapsed || isMobile) && (
           <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113] px-3 py-2 flex items-center justify-between gap-2">
@@ -243,29 +265,26 @@ export function DashboardShell({
             </div>
           )}
 
-          <div className="flex items-center gap-1 shrink-0">
-            <ThemeToggle className="h-7 w-7" />
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signingOut}
-              title="Sign out"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-rose-500/10 hover:text-rose-500 text-zinc-500 dark:text-zinc-400 transition cursor-pointer disabled:opacity-50"
-            >
-              {signingOut ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <LogOut className="h-3.5 w-3.5" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            title="Sign Out"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-rose-500/10 hover:text-rose-500 text-zinc-500 dark:text-zinc-400 transition cursor-pointer disabled:opacity-50"
+          >
+            {signingOut ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <LogOut className="h-3.5 w-3.5" />
+            )}
+          </button>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAFAFA] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden flex bg-[#FAFAFA] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA]">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={cn(
@@ -276,45 +295,105 @@ export function DashboardShell({
         {sidebarContent(false)}
       </aside>
 
-      {/* Mobile Drawer Overlay */}
+      {/* 3-Line Slide-Out Drawer Overlay (Mobile + Split-Screen) */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-64 h-full">{sidebarContent(true)}</div>
+          <div className="relative z-10 w-72 max-w-[85vw] h-full">{sidebarContent(true)}</div>
         </div>
       )}
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Top Bar */}
-        <div className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 dark:border-white/10 bg-white/85 dark:bg-zinc-950/80 backdrop-blur-md px-4">
-          <div className="flex items-center gap-3">
+        {/* Universal Top Bar (3-Line Menu on <lg + Quick Switcher on Desktop) */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-200 dark:border-white/10 bg-white/85 dark:bg-zinc-950/80 backdrop-blur-md px-4 sm:px-6">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-zinc-200 dark:border-white/10 p-1.5 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+              aria-label="Open navigation menu"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-200 cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <BrandLogo href="/dashboard" size="sm" />
+            <div className="lg:hidden">
+              <BrandLogo href="/dashboard" size="sm" />
+            </div>
+
+            {/* Desktop Quick-Switcher Links */}
+            <nav className="hidden lg:flex items-center gap-1 text-xs font-medium">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition"
+              >
+                <Home className="h-3.5 w-3.5" />
+                Home
+              </Link>
+              <Link
+                href="/dashboard"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
+                  pathname === "/dashboard" && currentView === "agents"
+                    ? "bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                )}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                Dashboard
+              </Link>
+              <Link
+                href="/dashboard?view=drive"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
+                  currentView === "drive"
+                    ? "bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                )}
+              >
+                <FolderGit2 className="h-3.5 w-3.5" />
+                Drive Memory
+              </Link>
+              <Link
+                href="/dashboard?view=keys"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition",
+                  currentView === "keys"
+                    ? "bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                )}
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                API Keys
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1.5 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 transition"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Admin Console
+                </Link>
+              )}
+            </nav>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-2 shrink-0">
             <ThemeToggle />
             <Link
               href="/dashboard/create"
-              className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 px-3 py-1.5 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition"
             >
               <Plus className="h-3.5 w-3.5" />
-              New
+              <span className="hidden sm:inline">New Agent</span>
             </Link>
           </div>
-        </div>
+        </header>
 
-        {/* Subtle Top Spotlight Glow on Dashboard */}
-        <div className="relative flex-1">
+        {/* Subtle Top Spotlight Glow + Global Announcement */}
+        <div className="relative flex-1 min-w-0">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/12 via-transparent to-transparent"
@@ -330,21 +409,21 @@ export function DashboardShell({
                   : "border-indigo-500/25 bg-indigo-500/10 text-indigo-800 dark:text-indigo-200"
               )}
             >
-              <div className="flex items-center gap-2 font-medium">
+              <div className="flex items-center gap-2 font-medium min-w-0">
                 <Megaphone className="h-3.5 w-3.5 shrink-0" />
-                <span>{announcement.message}</span>
+                <span className="truncate">{announcement.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setDismissedBannerId(announcement.id)}
-                className="opacity-70 hover:opacity-100 cursor-pointer"
+                className="opacity-70 hover:opacity-100 cursor-pointer shrink-0"
                 aria-label="Dismiss announcement"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
-          <div className="relative z-10">{children}</div>
+          <div className="relative z-10 w-full min-w-0">{children}</div>
         </div>
       </div>
     </div>
