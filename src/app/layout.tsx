@@ -15,9 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Universal AI — Agent Studio",
-  description:
-    "Create, customize, and deploy department-specific AI agents grounded in your own Google Drive memory, powered by your own AI models and PostgreSQL vector database.",
+  title: "AI Agent Builder",
+  description: "Connect your model, sync Google Drive, and launch AI agents across channels.",
 };
 
 export default function RootLayout({

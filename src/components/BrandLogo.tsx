@@ -30,18 +30,13 @@ export function BrandLogo({ href = "/", size = "md", className }: BrandLogoProps
           <circle cx="5.5" cy="18.5" r="1.2" fill="#E0F2FE" />
         </svg>
       </span>
-      <span className="flex flex-col justify-center whitespace-nowrap">
-        <span
-          className={cn(
-            "font-bold text-slate-900 dark:text-white tracking-tight leading-none",
-            size === "sm" ? "text-sm" : "text-[15px]"
-          )}
-        >
-          Universal AI
-        </span>
-        <span className="text-xs font-medium text-sky-600 dark:text-sky-400 leading-tight mt-0.5">
-          Agent Studio
-        </span>
+      <span
+        className={cn(
+          "font-bold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap",
+          size === "sm" ? "text-sm" : "text-[16px]"
+        )}
+      >
+        AI Agent Builder
       </span>
     </span>
   );
