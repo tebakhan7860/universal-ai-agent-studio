@@ -9,6 +9,7 @@ import {
   Cpu,
   Database,
   Folder,
+  Globe,
   LayoutDashboard,
   Share2,
   UserCheck,
@@ -18,7 +19,11 @@ import {
   AnthropicIcon,
   GeminiSparkleIcon,
   GroqBoltIcon,
+  LinkedInIcon,
   OpenAIIcon,
+  TelegramIcon,
+  WhatsAppIcon,
+  XSocialIcon,
 } from "./BrandIcons";
 
 type ModuleTab =
@@ -33,14 +38,14 @@ type ModuleTab =
 export function LandingShowcaseTabs() {
   const [activeTab, setActiveTab] = useState<ModuleTab>("knowledge");
 
-  const tabs: Array<{ num: string; id: ModuleTab; label: string; icon: typeof Bot }> = [
-    { num: "★", id: "profile", label: "Profile / Portfolio", icon: UserCheck },
-    { num: "1", id: "knowledge", label: "Knowledge Base", icon: Database },
-    { num: "2", id: "agents", label: "AI Agent Builder", icon: Bot },
-    { num: "3", id: "channels", label: "Communication Channel", icon: Share2 },
-    { num: "4", id: "analytics", label: "Reports & Analytics", icon: BarChart3 },
-    { num: "5", id: "models", label: "Connect Your LLM Model", icon: Cpu },
-    { num: "6", id: "overview", label: "Overview", icon: LayoutDashboard },
+  const tabs: Array<{ id: ModuleTab; label: string; icon: typeof Bot }> = [
+    { id: "profile", label: "Profile / Portfolio", icon: UserCheck },
+    { id: "knowledge", label: "Knowledge Base", icon: Database },
+    { id: "agents", label: "AI Agent Builder", icon: Bot },
+    { id: "channels", label: "Communication Channels", icon: Share2 },
+    { id: "analytics", label: "Reports & Analytics", icon: BarChart3 },
+    { id: "models", label: "Connect LLM Model", icon: Cpu },
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
   ];
 
   return (
@@ -55,22 +60,12 @@ export function LandingShowcaseTabs() {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 cursor-pointer",
+                "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 cursor-pointer",
                 isActive
                   ? "border-transparent bg-brand-gradient text-white shadow-md shadow-orange-500/15"
                   : "border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] text-slate-700 dark:text-zinc-300 hover:bg-orange-50/80 hover:border-orange-300 hover:text-orange-700"
               )}
             >
-              <span
-                className={cn(
-                  "flex h-4.5 w-4.5 items-center justify-center rounded text-[10px] font-bold",
-                  isActive
-                    ? "bg-white/25 text-white"
-                    : "bg-[#FFF7ED] dark:bg-white/10 text-orange-600 dark:text-orange-300"
-                )}
-              >
-                {tab.num}
-              </span>
               <Icon className="h-3.5 w-3.5" />
               <span>{tab.label}</span>
             </button>
@@ -85,7 +80,6 @@ export function LandingShowcaseTabs() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#EC4899]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]" />
             <span className="ml-2 text-xs font-bold text-[#1E1B2E] dark:text-zinc-300">
-              {tabs.find((t) => t.id === activeTab)?.num}.{" "}
               {tabs.find((t) => t.id === activeTab)?.label}
             </span>
           </div>
@@ -107,7 +101,7 @@ export function LandingShowcaseTabs() {
               </div>
               <div>
                 <span className="inline-block rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[10px] font-bold text-orange-700">
-                  Step 3 of Onboarding
+                  Profile &amp; Portfolio
                 </span>
                 <p className="mt-1 text-sm font-bold text-[#1E1B2E]">Alex Rivera · Studio Portfolio</p>
                 <p className="text-xs text-slate-600">
@@ -154,14 +148,14 @@ export function LandingShowcaseTabs() {
           <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap gap-2">
-                {["Support Helper", "Sales Guide", "HR Buddy", "Research Assistant"].map((role) => (
+                {["Support Helper", "Sales Guide", "HR Buddy", "Onboarding Coach"].map((role) => (
                   <span key={role} className="rounded-full bg-[#FFF7ED] border border-[#FFE4D6] px-2.5 py-0.5 text-[11px] font-semibold text-orange-700">
                     {role}
                   </span>
                 ))}
               </div>
               <p className="text-sm font-bold text-[#1E1B2E] dark:text-white pt-1">
-                Pick capabilities, set tone, and Merge into one smart AI helper
+                Auto-suggest from your idea, pick an AI model, and Merge into one helper
               </p>
               <p className="text-xs text-slate-600 dark:text-zinc-400">
                 Test replies live before sharing with customers or your team.
@@ -180,24 +174,27 @@ export function LandingShowcaseTabs() {
         {activeTab === "channels" && (
           <div className="p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              { letter: "W", name: "WhatsApp", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-              { letter: "T", name: "Telegram / Teams", color: "bg-sky-50 text-sky-700 border-sky-200" },
-              { letter: "L", name: "LinkedIn", color: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-              { letter: "T", name: "TikTok / Text", color: "bg-pink-50 text-pink-700 border-pink-200" },
-              { letter: "X", name: "X / Twitter", color: "bg-slate-100 text-slate-800 border-slate-300" },
-              { letter: "P", name: "Portal / Web Chat", color: "bg-orange-50 text-orange-700 border-orange-200" },
-            ].map((ch, idx) => (
-              <div
-                key={`${ch.letter}-${idx}`}
-                className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] p-3.5 text-center"
-              >
-                <div className={`mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-bold ${ch.color}`}>
-                  {ch.letter}
+              { name: "WhatsApp", Icon: WhatsAppIcon, bg: "bg-emerald-50 border-emerald-200" },
+              { name: "Telegram", Icon: TelegramIcon, bg: "bg-sky-50 border-sky-200" },
+              { name: "LinkedIn", Icon: LinkedInIcon, bg: "bg-blue-50 border-blue-200" },
+              { name: "X", Icon: XSocialIcon, bg: "bg-slate-100 border-slate-300" },
+              { name: "Website Chat", Icon: Globe, bg: "bg-orange-50 border-orange-200 text-orange-600" },
+              { name: "Share Link", Icon: Share2, bg: "bg-violet-50 border-violet-200 text-violet-600" },
+            ].map((ch) => {
+              const Icon = ch.Icon;
+              return (
+                <div
+                  key={ch.name}
+                  className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#18181B] p-3.5 text-center"
+                >
+                  <div className={`mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl border ${ch.bg}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <p className="text-xs font-semibold text-[#1E1B2E] dark:text-white">{ch.name}</p>
+                  <p className="text-[10px] text-emerald-600 font-medium mt-0.5">Ready</p>
                 </div>
-                <p className="text-xs font-semibold text-[#1E1B2E] dark:text-white">{ch.name}</p>
-                <p className="text-[10px] text-emerald-600 font-medium mt-0.5">Ready</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -206,7 +203,7 @@ export function LandingShowcaseTabs() {
             {[
               { label: "Conversations", value: "1,240", note: "+24% this week", color: "text-orange-600 bg-[#FFF7ED] border-[#FFE4D6]" },
               { label: "Helpful Answers", value: "98.4%", note: "From your files", color: "text-pink-600 bg-[#FDF2F8] border-pink-200" },
-              { label: "Active Channels", value: "6 Ready", note: "W · T · L · T · X · P", color: "text-violet-600 bg-[#F5F3FF] border-[#F3E8FF]" },
+              { label: "Missed Question Tips", value: "2 Topics", note: "Ready to add to Docs", color: "text-violet-600 bg-[#F5F3FF] border-[#F3E8FF]" },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -226,7 +223,7 @@ export function LandingShowcaseTabs() {
               { name: "Google Gemini", tag: "Free Tier Ready", Icon: GeminiSparkleIcon, bg: "bg-[#F0F9FF] border-sky-200" },
               { name: "Groq", tag: "Ultra Fast", Icon: GroqBoltIcon, bg: "bg-[#FFF7ED] border-[#FFE4D6]" },
               { name: "OpenAI", tag: "GPT Models", Icon: OpenAIIcon, bg: "bg-emerald-50/70 border-emerald-200" },
-              { name: "Anthropic", tag: "Claude Models", Icon: AnthropicIcon, bg: "bg-[#F5F3FF] border-[#F3E8FF]" },
+              { name: "Claude", tag: "Anthropic", Icon: AnthropicIcon, bg: "bg-[#F5F3FF] border-[#F3E8FF]" },
             ].map((m) => {
               const Icon = m.Icon;
               return (
@@ -251,8 +248,8 @@ export function LandingShowcaseTabs() {
           <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               { step: "Checklist", title: "Workspace Progress", desc: "Track setup steps, active helpers, and synced folders", badge: "bg-orange-50 text-orange-700 border-orange-200" },
-              { step: "Extensions", title: "Ready Integrations", desc: "Connect Drive, Web Chat, WhatsApp, and social channels", badge: "bg-pink-50 text-pink-700 border-pink-200" },
-              { step: "Perks", title: "Claim Workspace Offer", desc: "Unlock bonus starter templates and priority setup", badge: "bg-violet-50 text-violet-700 border-violet-200" },
+              { step: "Extensions", title: "Ready Integrations", desc: "Connect Drive, Website Chat, WhatsApp, Telegram, LinkedIn & X", badge: "bg-pink-50 text-pink-700 border-pink-200" },
+              { step: "Status", title: "Live Helper Health", desc: "Monitor active models, backup fallback, and Drive sync", badge: "bg-violet-50 text-violet-700 border-violet-200" },
             ].map((item) => (
               <div
                 key={item.step}

@@ -3,16 +3,25 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Bot,
   Check,
   Code2,
   Copy,
   ExternalLink,
+  Globe,
   Plus,
+  Puzzle,
   Share2,
 } from "lucide-react";
 import type { Agent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useToast } from "./ToastProvider";
+import {
+  LinkedInIcon,
+  TelegramIcon,
+  WhatsAppIcon,
+  XSocialIcon,
+} from "./BrandIcons";
 
 interface ChannelsDeploymentHubProps {
   agents: Agent[];
@@ -28,9 +37,9 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
     whatsapp: true,
     telegram: true,
     linkedin: false,
-    tiktok: false,
     x: false,
-    portal: true,
+    webchat: true,
+    sharelink: true,
   });
 
   const selectedAgent = agents.find((a) => a.id === selectedAgentId) ?? agents[0];
@@ -64,81 +73,93 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
   const channels = [
     {
       id: "whatsapp",
-      letter: "W",
       title: "WhatsApp",
       badge: "Messaging",
-      letterStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      Icon: WhatsAppIcon,
+      iconBg: "bg-emerald-50 border-emerald-200",
       desc: "Connect your WhatsApp Business replies so customers get instant answers.",
+      sampleQuestion: "Hi, what are your support hours?",
+      sampleReply: "We are available Mon–Sat, 9 AM to 7 PM! I can also answer questions right here.",
       value: `POST ${webhookEndpoint}\nContent-Type: application/json\nBody: { "message": "{{whatsapp_text}}" }`,
       copyLabel: "WhatsApp setup",
     },
     {
       id: "telegram",
-      letter: "T",
-      title: "Telegram / Teams",
+      title: "Telegram",
       badge: "Bot & Team Chat",
-      letterStyle: "bg-sky-50 text-sky-700 border-sky-200",
-      desc: "Forward Telegram Bot or Microsoft Teams messages directly to your helper.",
+      Icon: TelegramIcon,
+      iconBg: "bg-sky-50 border-sky-200",
+      desc: "Forward Telegram Bot messages directly to your AI helper.",
+      sampleQuestion: "/start Tell me about onboarding",
+      sampleReply: "Welcome! Here is the 3-step onboarding checklist from our synced folder.",
       value: `POST ${webhookEndpoint}\nBody: { "message": "{{telegram_message_text}}" }`,
-      copyLabel: "Telegram / Teams setup",
+      copyLabel: "Telegram setup",
     },
     {
       id: "linkedin",
-      letter: "L",
       title: "LinkedIn",
       badge: "Outreach & Bio",
-      letterStyle: "bg-indigo-50 text-indigo-700 border-indigo-200",
+      Icon: LinkedInIcon,
+      iconBg: "bg-blue-50 border-blue-200",
       desc: "Share your direct helper link on your LinkedIn profile or outreach messages.",
+      sampleQuestion: "Can you share your service overview?",
+      sampleReply: "Of course! Here is a quick summary of our services and case studies.",
       value: `LinkedIn Direct Helper Link:\n${directChatUrl}`,
       copyLabel: "LinkedIn link",
     },
     {
-      id: "tiktok",
-      letter: "T",
-      title: "TikTok / Text",
-      badge: "SMS & Social",
-      letterStyle: "bg-pink-50 text-pink-700 border-pink-200",
-      desc: "Connect SMS text responders or TikTok link-in-bio chat workflows.",
-      value: `POST ${webhookEndpoint}\nBody: { "message": "{{sms_or_dm_text}}" }`,
-      copyLabel: "TikTok / Text setup",
-    },
-    {
       id: "x",
-      letter: "X",
-      title: "X / Twitter",
+      title: "X",
       badge: "Social DM",
-      letterStyle: "bg-slate-100 text-slate-800 border-slate-300",
+      Icon: XSocialIcon,
+      iconBg: "bg-slate-100 border-slate-300",
       desc: "Route X direct messages or link your helper right in your X profile bio.",
-      value: `X / Twitter Profile Link:\n${directChatUrl}`,
+      sampleQuestion: "Is there a free plan to try?",
+      sampleReply: "Yes! You can start free right away using the link in our bio.",
+      value: `X Profile Link:\n${directChatUrl}`,
       copyLabel: "X link",
     },
     {
-      id: "portal",
-      letter: "P",
-      title: "Portal / Web Chat",
-      badge: "Website Embed",
-      letterStyle: "bg-[#FFF7ED] text-orange-700 border-[#FFE4D6]",
+      id: "webchat",
+      title: "Website Chat",
+      badge: "Portal Embed",
+      Icon: Globe,
+      iconBg: "bg-[#FFF7ED] border-[#FFE4D6] text-orange-600",
       desc: "Embed this floating chat widget on your website or client portal in seconds.",
+      sampleQuestion: "Where can I download the product guide?",
+      sampleReply: "Here is the direct guide summary from our Knowledge Base.",
       value: widgetSnippet,
-      copyLabel: "Portal embed code",
+      copyLabel: "Website Chat code",
+    },
+    {
+      id: "sharelink",
+      title: "Share Link",
+      badge: "1-Click URL",
+      Icon: Share2,
+      iconBg: "bg-[#F5F3FF] border-[#F3E8FF] text-violet-600",
+      desc: "Share a direct link so teammates or clients can chat with this helper right away.",
+      sampleQuestion: "Summarize our Q3 client notes",
+      sampleReply: "Sure! Here are the 3 key takeaways from your synced Q3 notes.",
+      value: directChatUrl,
+      copyLabel: "Share Link",
     },
   ];
 
   const activeChannel = channels.find((c) => c.id === activeChannelId) ?? channels[0];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div id="extensions" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F3FF] dark:bg-violet-500/10 border border-[#F3E8FF] dark:border-violet-500/30 px-2.5 py-0.5 text-[11px] font-bold text-violet-700 dark:text-violet-300 mb-2">
-            3. Communication Channel
+            <Puzzle className="h-3 w-3" />
+            Communication Channels &amp; Extensions
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
             Communication Channels
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-            Publish your AI helper across W (WhatsApp), T (Telegram/Teams), L (LinkedIn), T
-            (TikTok/Text), X, and P (Portal/Web Chat).
+            Connect WhatsApp, Telegram, LinkedIn, X, Website Chat, and Share Link with live previews.
           </p>
         </div>
 
@@ -203,9 +224,10 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
             </div>
           </div>
 
-          {/* 6 Sketch Channel Tiles (W, T, L, T, X, P) */}
+          {/* 6 Channel Tiles with Real Brand Icons */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {channels.map((ch) => {
+              const Icon = ch.Icon;
               const isSelected = activeChannelId === ch.id;
               const isConnected = connectedMap[ch.id];
               return (
@@ -222,9 +244,9 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-bold ${ch.letterStyle}`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border ${ch.iconBg}`}
                     >
-                      {ch.letter}
+                      <Icon className="h-5 w-5" />
                     </span>
                     <span
                       className={cn(
@@ -246,80 +268,118 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
             })}
           </div>
 
-          {/* Per-Channel Setup & Share/Embed Sub-View */}
-          <div className="rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-6 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  className={`flex h-11 w-11 items-center justify-center rounded-2xl border text-base font-bold ${activeChannel.letterStyle}`}
-                >
-                  {activeChannel.letter}
-                </span>
-                <div>
-                  <h2 className="text-base font-bold text-[#1E1B2E] dark:text-white">
-                    {activeChannel.title} Setup
-                  </h2>
-                  <p className="text-xs text-slate-500">{activeChannel.desc}</p>
+          {/* Setup + Live Channel Preview Visual */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 rounded-3xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${activeChannel.iconBg}`}
+                  >
+                    <activeChannel.Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1E1B2E] dark:text-white">
+                      {activeChannel.title} Setup
+                    </h2>
+                    <p className="text-xs text-slate-500">{activeChannel.desc}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConnectedMap((prev) => ({
+                        ...prev,
+                        [activeChannel.id]: !prev[activeChannel.id],
+                      }))
+                    }
+                    className={cn(
+                      "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer",
+                      connectedMap[activeChannel.id]
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-[#FFE4D6] bg-[#FFFBF9] text-slate-700 hover:bg-orange-50"
+                    )}
+                  >
+                    {connectedMap[activeChannel.id] ? "✓ Channel Enabled" : "Enable Channel"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(activeChannel.id, activeChannel.value, activeChannel.copyLabel)
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    {copiedKey === activeChannel.id ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy {activeChannel.copyLabel}
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setConnectedMap((prev) => ({
-                      ...prev,
-                      [activeChannel.id]: !prev[activeChannel.id],
-                    }))
-                  }
-                  className={cn(
-                    "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer",
-                    connectedMap[activeChannel.id]
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border-[#FFE4D6] bg-[#FFFBF9] text-slate-700 hover:bg-orange-50"
-                  )}
-                >
-                  {connectedMap[activeChannel.id] ? "✓ Channel Enabled" : "Enable Channel"}
-                </button>
+              <pre className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#0c0c0f] p-4 text-[11px] font-mono text-slate-700 dark:text-zinc-300 overflow-x-auto">
+                {activeChannel.value}
+              </pre>
 
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <Code2 className="h-3.5 w-3.5 text-orange-500" />
+                  Direct Share Link: <strong className="text-[#1E1B2E]">{directChatUrl}</strong>
+                </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    copyText(activeChannel.id, activeChannel.value, activeChannel.copyLabel)
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  onClick={() => copyText("share-direct", directChatUrl, "Share Link")}
+                  className="text-xs font-semibold text-orange-600 hover:underline cursor-pointer"
                 >
-                  {copiedKey === activeChannel.id ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy {activeChannel.copyLabel}
-                    </>
-                  )}
+                  Copy Share Link
                 </button>
               </div>
             </div>
 
-            <pre className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#0c0c0f] p-4 text-[11px] font-mono text-slate-700 dark:text-zinc-300 overflow-x-auto">
-              {activeChannel.value}
-            </pre>
+            {/* Realistic Live Channel Preview Visual */}
+            <div className="lg:col-span-5 rounded-3xl border border-[#F3E8FF] dark:border-white/10 bg-white dark:bg-[#111113] p-5 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="flex items-center justify-between border-b border-[#FFE4D6] pb-3">
+                <div className="flex items-center gap-2">
+                  <activeChannel.Icon className="h-4 w-4" />
+                  <span className="text-xs font-bold text-[#1E1B2E]">
+                    {activeChannel.title} Live Preview
+                  </span>
+                </div>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  {selectedAgent?.name || "AI Helper"}
+                </span>
+              </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
-              <span className="inline-flex items-center gap-1.5">
-                <Code2 className="h-3.5 w-3.5 text-orange-500" />
-                Direct Share Link: <strong className="text-[#1E1B2E]">{directChatUrl}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={() => copyText("share-direct", directChatUrl, "Share Link")}
-                className="text-xs font-semibold text-orange-600 hover:underline cursor-pointer"
-              >
-                Copy Share Link
-              </button>
+              <div className="space-y-3 bg-[#FFFBF9] rounded-2xl border border-[#FFE4D6] p-4">
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-tr-sm bg-[#FFF7ED] border border-[#FFE4D6] px-3 py-2 text-xs text-[#1E1B2E] max-w-[85%]">
+                    {activeChannel.sampleQuestion}
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-white">
+                    <Bot className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="rounded-2xl rounded-tl-sm bg-white border border-[#FFE4D6] px-3 py-2 text-xs text-[#1E1B2E] max-w-[85%] shadow-2xs">
+                    {activeChannel.sampleReply}
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-500">
+                Preview shows how <strong>{selectedAgent?.name || "your helper"}</strong> replies
+                to visitors on {activeChannel.title}.
+              </p>
             </div>
           </div>
         </>

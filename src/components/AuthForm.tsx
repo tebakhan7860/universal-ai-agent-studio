@@ -305,6 +305,30 @@ export function AuthForm({ mode, redirectTo = "/dashboard", initialError }: Auth
         <p className="mt-5 text-center text-[11px] text-slate-500 dark:text-zinc-500">
           Private workspace · Your files and keys stay safely under your account
         </p>
+
+        {/* Realistic Product Preview Visual */}
+        <div className="mt-6 rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-white/90 dark:bg-[#111113] p-4 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-bold text-[#1E1B2E] dark:text-white">Inside Your Workspace</span>
+            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+              Live Ready
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-[#FFF7ED] border border-[#FFE4D6] p-2">
+              <p className="text-[10px] font-bold text-orange-700">Knowledge Base</p>
+              <p className="text-[10px] text-slate-600 mt-0.5">Drive Folders</p>
+            </div>
+            <div className="rounded-xl bg-[#FDF2F8] border border-pink-200 p-2">
+              <p className="text-[10px] font-bold text-pink-700">Agent Builder</p>
+              <p className="text-[10px] text-slate-600 mt-0.5">Merge &amp; Test</p>
+            </div>
+            <div className="rounded-xl bg-[#F5F3FF] border border-[#F3E8FF] p-2">
+              <p className="text-[10px] font-bold text-violet-700">Channels</p>
+              <p className="text-[10px] text-slate-600 mt-0.5">6 Integrations</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

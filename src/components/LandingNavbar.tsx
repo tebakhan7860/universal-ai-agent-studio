@@ -154,26 +154,23 @@ export function LandingNavbar({
                 <div className="my-2 border-t border-[#FFE4D6] dark:border-white/10" />
 
                 {[
-                  { num: "1", label: "Knowledge Base", href: "/dashboard/knowledge-base", icon: Database, color: "text-orange-600 bg-orange-50 border-orange-200" },
-                  { num: "2", label: "AI Agent Builder", href: "/dashboard/agents", icon: Bot, color: "text-pink-600 bg-pink-50 border-pink-200" },
-                  { num: "3", label: "Communication Channel", href: "/dashboard/channels", icon: Share2, color: "text-violet-600 bg-violet-50 border-violet-200" },
-                  { num: "4", label: "Reports & Analytics", href: "/dashboard/analytics", icon: BarChart3, color: "text-sky-600 bg-sky-50 border-sky-200" },
-                  { num: "5", label: "Connect Your LLM Model", href: "/dashboard/models", icon: Cpu, color: "text-amber-600 bg-amber-50 border-amber-200" },
-                  { num: "6", label: "Overview", href: "/dashboard", icon: LayoutDashboard, color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
+                  { label: "Overview", href: "/dashboard", icon: LayoutDashboard, color: "text-emerald-600" },
+                  { label: "Knowledge Base", href: "/dashboard/knowledge-base", icon: Database, color: "text-orange-600" },
+                  { label: "AI Agent Builder", href: "/dashboard/agents", icon: Bot, color: "text-pink-600" },
+                  { label: "Connect LLM Model", href: "/dashboard/models", icon: Cpu, color: "text-amber-600" },
+                  { label: "Communication Channels", href: "/dashboard/channels", icon: Share2, color: "text-violet-600" },
+                  { label: "Reports & Analytics", href: "/dashboard/analytics", icon: BarChart3, color: "text-sky-600" },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
-                      key={item.num}
+                      key={item.label}
                       href={item.href}
                       prefetch={true}
                       onClick={() => setDrawerOpen(false)}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-orange-50/70 hover:text-orange-700"
                     >
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-bold border ${item.color}`}>
-                        {item.num}
-                      </span>
-                      <Icon className="h-3.5 w-3.5 text-slate-400" />
+                      <Icon className={`h-4 w-4 ${item.color}`} />
                       <span className="truncate">{item.label}</span>
                     </Link>
                   );

@@ -69,7 +69,7 @@ export function ProfilePortfolioHub({
       });
       router.refresh();
       if (continueNext) {
-        router.push("/dashboard/knowledge-base");
+        router.push("/dashboard");
       }
     } catch (err) {
       toast({
@@ -100,11 +100,11 @@ export function ProfilePortfolioHub({
         </div>
 
         <Link
-          href="/dashboard/knowledge-base"
+          href="/dashboard"
           prefetch={true}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
         >
-          Next: 1. Knowledge Base
+          Next: Overview
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -201,7 +201,7 @@ export function ProfilePortfolioHub({
               className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all cursor-pointer disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Save &amp; Continue to Knowledge Base
+              Save &amp; Continue to Overview
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
 

@@ -34,12 +34,10 @@ export default async function LandingPage() {
     }
   }
 
-  // Exact 6-module sequence matching the user's wireframe sketch
   const modules = [
     {
-      num: "1",
       title: "Knowledge Base",
-      desc: "Organize client folders, Docs, PDFs, and Sheets with live sync status and search.",
+      desc: "Enter your client idea and organize folders, Docs, PDFs, and Sheets with live sync.",
       href: "/dashboard/knowledge-base",
       action: "OPEN →",
       icon: Database,
@@ -47,9 +45,8 @@ export default async function LandingPage() {
       cardBorder: "hover:border-orange-300",
     },
     {
-      num: "2",
       title: "AI Agent Builder",
-      desc: "Pick capability blocks, set tone, and Merge everything into a smart AI helper.",
+      desc: "Auto-suggest from your idea, pick Gemini or Claude, Merge, and test live replies.",
       href: "/dashboard/agents",
       action: "TRY NOW →",
       icon: Bot,
@@ -57,9 +54,8 @@ export default async function LandingPage() {
       cardBorder: "hover:border-pink-300",
     },
     {
-      num: "3",
-      title: "Communication Channel",
-      desc: "Launch on W (WhatsApp), T (Telegram), L (LinkedIn), T (Text), X, and P (Portal).",
+      title: "Communication Channels",
+      desc: "Connect WhatsApp, Telegram, LinkedIn, X, Website Chat, and Share Link.",
       href: "/dashboard/channels",
       action: "OPEN →",
       icon: Share2,
@@ -67,9 +63,8 @@ export default async function LandingPage() {
       cardBorder: "hover:border-violet-300",
     },
     {
-      num: "4",
       title: "Reports & Analytics",
-      desc: "Explore multi-color charts, top questions, response speed, and usage breakdowns.",
+      desc: "Explore multi-color charts, top questions, and missed-question suggestions.",
       href: "/dashboard/analytics",
       action: "OPEN →",
       icon: BarChart3,
@@ -77,9 +72,8 @@ export default async function LandingPage() {
       cardBorder: "hover:border-sky-300",
     },
     {
-      num: "5",
-      title: "Connect Your LLM Model",
-      desc: "Connect Gemini, OpenAI, Groq, or Anthropic with simple key verification.",
+      title: "Connect LLM Model",
+      desc: "Connect Gemini, Claude, OpenAI, or Groq with simple backup model toggle.",
       href: "/dashboard/models",
       action: "TRY NOW →",
       icon: Cpu,
@@ -87,9 +81,8 @@ export default async function LandingPage() {
       cardBorder: "hover:border-amber-300",
     },
     {
-      num: "6",
       title: "Overview",
-      desc: "See your workspace summary, setup checklist, Extensions, and Claim Offer perks.",
+      desc: "See your workspace summary, setup checklist, Extensions, and active helpers.",
       href: "/dashboard",
       action: "OPEN →",
       icon: LayoutDashboard,
@@ -170,7 +163,7 @@ export default async function LandingPage() {
               const Icon = mod.icon;
               return (
                 <Link
-                  key={mod.num}
+                  key={mod.title}
                   href={isAuthenticated ? mod.href : "/signup?redirectTo=/dashboard/welcome"}
                   prefetch={true}
                   className={`group rounded-3xl border border-[#FFE4D6] dark:border-white/10 ${mod.cardBorder} bg-white dark:bg-[#111113] p-6 shadow-[0_8px_28px_-12px_rgba(249,115,22,0.08)] hover:shadow-[0_14px_34px_-12px_rgba(236,72,153,0.16)] transition-all duration-150 flex flex-col justify-between`}
@@ -182,9 +175,6 @@ export default async function LandingPage() {
                       >
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="rounded-full bg-[#FAF5F2] dark:bg-white/10 border border-[#FFE4D6] dark:border-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#1E1B2E] dark:text-zinc-300">
-                        {mod.num}
-                      </span>
                     </div>
 
                     <h3 className="text-base font-bold text-[#1E1B2E] dark:text-white group-hover:text-orange-600 transition-colors">

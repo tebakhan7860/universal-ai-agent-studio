@@ -46,13 +46,13 @@ export function AnalyticsHub({
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0F9FF] dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300 mb-2">
-          4. Reports &amp; Analytics
+          Reports &amp; Analytics
         </span>
         <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
           Reports &amp; Analytics
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-          Track conversation volume, top questions, response speed, and model usage cleanly.
+          Track conversation volume, top questions, response speed, and missed-question suggestions.
         </p>
       </div>
 
@@ -178,32 +178,70 @@ export function AnalyticsHub({
           )}
 
           {activeTab === "topics" && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-[#1E1B2E] dark:text-white">
-                Most-Referenced Knowledge Base Topics &amp; Files
-              </h2>
-              {topCitedDocs.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  No document references recorded yet. Ask your helper a question about a synced file!
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {topCitedDocs.map(([fileName, count], idx) => (
-                    <div
-                      key={fileName}
-                      className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-4 flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#1E1B2E] truncate">{fileName}</p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Topic #{idx + 1}</p>
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <h2 className="text-sm font-bold text-[#1E1B2E] dark:text-white">
+                  Most-Referenced Knowledge Base Topics &amp; Files
+                </h2>
+                {topCitedDocs.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No document references recorded yet. Ask your helper a question about a synced file!
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {topCitedDocs.map(([fileName, count], idx) => (
+                      <div
+                        key={fileName}
+                        className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-4 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1E1B2E] truncate">{fileName}</p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">Topic #{idx + 1}</p>
+                        </div>
+                        <span className="rounded-full bg-[#FDF2F8] border border-pink-200 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 shrink-0">
+                          {count} hits
+                        </span>
                       </div>
-                      <span className="rounded-full bg-[#FDF2F8] border border-pink-200 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 shrink-0">
-                        {count} hits
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Missed-Question Suggestions for Knowledge Base */}
+              <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-[#1E1B2E]">
+                      Missed-Question Suggestions for Knowledge Base
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      Add a short doc or FAQ for these topics to improve helper accuracy.
+                    </p>
+                  </div>
+                  <Link
+                    href="/dashboard/knowledge-base"
+                    className="rounded-xl bg-brand-gradient hover:opacity-95 px-3 py-1.5 text-[11px] font-semibold text-white"
+                  >
+                    Update Knowledge Base →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    "Pricing tiers & custom enterprise discounts",
+                    "Refund timeline & cancellation policy",
+                  ].map((q) => (
+                    <div
+                      key={q}
+                      className="rounded-xl border border-[#FFE4D6] bg-white px-3.5 py-2.5 text-xs text-slate-700 flex items-center justify-between gap-2"
+                    >
+                      <span className="truncate">{q}</span>
+                      <span className="rounded-full bg-[#FFF7ED] text-orange-700 px-2 py-0.5 text-[10px] font-bold shrink-0">
+                        Suggested Doc
                       </span>
                     </div>
                   ))}
                 </div>
-              )}
+              </div>
             </div>
           )}
 

@@ -34,7 +34,7 @@ export default async function AgentsDirectoryPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F8] dark:bg-pink-500/10 border border-pink-200 dark:border-pink-500/30 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 dark:text-pink-300 mb-2">
-            2. AI Agent Builder
+            AI Agent Builder
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
             AI Agent Builder

@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Cpu,
   Database,
-  Gift,
   HardDrive,
   Home,
   LayoutDashboard,
@@ -64,7 +63,6 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null);
-  const [perkClaimed, setPerkClaimed] = useState(false);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -78,18 +76,31 @@ export function DashboardShell({
     }
   }
 
-  // Exact Sketch Order (1 -> 6)
+  // Clean icon + title navigation (no numbered boxes, Extensions elevated, zero Claim Offer)
   const navItems = [
     {
-      num: "1",
+      label: "Overview",
+      href: "/dashboard",
+      icon: LayoutDashboard,
+      active: pathname === "/dashboard" || pathname === "/dashboard/welcome",
+      iconColor: "text-emerald-600",
+    },
+    {
+      label: "Extensions",
+      href: "/dashboard/channels#extensions",
+      icon: Puzzle,
+      active: false,
+      iconColor: "text-orange-500",
+      badge: "6 Ready",
+    },
+    {
       label: "Knowledge Base",
       href: "/dashboard/knowledge-base",
       icon: Database,
       active: pathname.startsWith("/dashboard/knowledge-base"),
-      badgeClass: "bg-orange-50 text-orange-600 border-orange-200",
+      iconColor: "text-orange-600",
     },
     {
-      num: "2",
       label: "AI Agent Builder",
       href: "/dashboard/agents",
       icon: Bot,
@@ -97,39 +108,28 @@ export function DashboardShell({
         pathname.startsWith("/dashboard/agents") ||
         pathname.startsWith("/dashboard/agent/") ||
         pathname.startsWith("/dashboard/create"),
-      badgeClass: "bg-pink-50 text-pink-600 border-pink-200",
+      iconColor: "text-pink-600",
     },
     {
-      num: "3",
-      label: "Communication Channel",
+      label: "Connect LLM Model",
+      href: "/dashboard/models",
+      icon: Cpu,
+      active: pathname.startsWith("/dashboard/models"),
+      iconColor: "text-amber-600",
+    },
+    {
+      label: "Communication Channels",
       href: "/dashboard/channels",
       icon: Share2,
       active: pathname.startsWith("/dashboard/channels"),
-      badgeClass: "bg-violet-50 text-violet-600 border-violet-200",
+      iconColor: "text-violet-600",
     },
     {
-      num: "4",
       label: "Reports & Analytics",
       href: "/dashboard/analytics",
       icon: BarChart3,
       active: pathname.startsWith("/dashboard/analytics"),
-      badgeClass: "bg-sky-50 text-sky-600 border-sky-200",
-    },
-    {
-      num: "5",
-      label: "Connect Your LLM Model",
-      href: "/dashboard/models",
-      icon: Cpu,
-      active: pathname.startsWith("/dashboard/models"),
-      badgeClass: "bg-amber-50 text-amber-600 border-amber-200",
-    },
-    {
-      num: "6",
-      label: "Overview",
-      href: "/dashboard",
-      icon: LayoutDashboard,
-      active: pathname === "/dashboard" || pathname === "/dashboard/welcome",
-      badgeClass: "bg-emerald-50 text-emerald-600 border-emerald-200",
+      iconColor: "text-sky-600",
     },
   ];
 
@@ -165,7 +165,7 @@ export function DashboardShell({
           )}
         </div>
 
-        <div className="p-3 space-y-2">
+        <div className="p-3 space-y-1.5">
           <Link
             href="/dashboard/create"
             prefetch={true}
@@ -186,7 +186,7 @@ export function DashboardShell({
             onClick={() => setMobileOpen(false)}
             title="Profile / Portfolio"
             className={cn(
-              "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors border",
+              "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors border",
               pathname.startsWith("/dashboard/profile")
                 ? "bg-[#FDF2F8] border-pink-200 text-pink-700 font-semibold"
                 : "border-transparent text-slate-600 dark:text-zinc-400 hover:bg-pink-50/60 hover:text-pink-700",
@@ -198,45 +198,38 @@ export function DashboardShell({
           </Link>
         </div>
 
-        {/* 6-Item Sketch Sequence Navigation */}
+        {/* Clean Icon + Title Navigation */}
         <nav className="px-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <Link
-                key={item.num}
+                key={item.label}
                 href={item.href}
                 prefetch={true}
                 onClick={() => setMobileOpen(false)}
-                title={`${item.num}. ${item.label}`}
+                title={item.label}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors border",
+                  "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors border",
                   item.active
                     ? "bg-[#FFF7ED] dark:bg-orange-500/15 border-[#FFE4D6] dark:border-orange-500/30 text-orange-700 dark:text-orange-300 font-semibold"
                     : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-[#1E1B2E] dark:hover:text-white hover:bg-[#FFFBF9] dark:hover:bg-white/[0.05]",
                   collapsed && !isMobile && "justify-center px-0"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold border",
-                    item.active
-                      ? "bg-brand-gradient border-transparent text-white"
-                      : item.badgeClass
-                  )}
-                >
-                  {item.num}
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      item.active ? "text-orange-600 dark:text-orange-300" : item.iconColor
+                    )}
+                  />
+                  {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
                 </span>
-                {(!collapsed || isMobile) && (
-                  <>
-                    <Icon
-                      className={cn(
-                        "h-3.5 w-3.5 shrink-0",
-                        item.active ? "text-orange-600 dark:text-orange-300" : "text-slate-400"
-                      )}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </>
+                {(!collapsed || isMobile) && item.badge && (
+                  <span className="rounded-full bg-[#FFF7ED] border border-[#FFE4D6] px-1.5 py-0.5 text-[9px] font-bold text-orange-700 shrink-0">
+                    {item.badge}
+                  </span>
                 )}
               </Link>
             );
@@ -265,40 +258,6 @@ export function DashboardShell({
             </Link>
           )}
         </nav>
-
-        {/* Workspace Polish: Extensions & Claim Offer */}
-        {(!collapsed || isMobile) && (
-          <div className="px-3 mt-4 pt-3 border-t border-[#FFE4D6] dark:border-white/10 space-y-1.5">
-            <Link
-              href="/dashboard/channels"
-              prefetch={true}
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-600 dark:text-zinc-400 hover:bg-orange-50 hover:text-orange-700 transition-colors"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Puzzle className="h-3.5 w-3.5 text-orange-500" />
-                Extensions
-              </span>
-              <span className="rounded-full bg-[#FFF7ED] border border-[#FFE4D6] px-1.5 py-0.5 text-[9px] font-bold text-orange-700">
-                6 Ready
-              </span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setPerkClaimed(true)}
-              className="w-full flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-600 dark:text-zinc-400 hover:bg-pink-50 hover:text-pink-700 transition-colors cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Gift className="h-3.5 w-3.5 text-pink-500" />
-                Workspace Perks
-              </span>
-              <span className="rounded-full bg-[#FDF2F8] border border-pink-200 px-1.5 py-0.5 text-[9px] font-bold text-pink-700">
-                {perkClaimed ? "Claimed ✓" : "Claim Offer"}
-              </span>
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Bottom Drive Status + Profile / Portfolio Card + Sign Out */}

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Bot,
   Check,
   GitMerge,
+  Lightbulb,
   MessageSquare,
   Plus,
   ShieldCheck,
@@ -14,6 +15,12 @@ import {
 import type { Agent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { DashboardAgentGrid } from "./DashboardAgentGrid";
+import {
+  AnthropicIcon,
+  GeminiSparkleIcon,
+  GroqBoltIcon,
+  OpenAIIcon,
+} from "./BrandIcons";
 
 interface AIBuilderStudioProps {
   initialAgents: Agent[];
@@ -36,13 +43,98 @@ const CAPABILITY_PILLS = [
 
 const TONES = ["Friendly & Warm", "Clear & Professional", "Short & Direct", "Empathetic"];
 
+const MODEL_CHOICES = [
+  { id: "gemini", name: "Google Gemini", tag: "Recommended", Icon: GeminiSparkleIcon },
+  { id: "anthropic", name: "Claude", tag: "Detailed", Icon: AnthropicIcon },
+  { id: "openai", name: "OpenAI", tag: "Balanced", Icon: OpenAIIcon },
+  { id: "groq", name: "Groq", tag: "Ultra Fast", Icon: GroqBoltIcon },
+];
+
+function suggestFromIdea(idea: string) {
+  const lower = idea.toLowerCase();
+  if (lower.includes("sales") || lower.includes("pricing") || lower.includes("lead")) {
+    return {
+      role: "Sales",
+      caps: ["Document Q&A", "Lead Capture"],
+      tone: "Clear & Professional",
+      model: "openai",
+    };
+  }
+  if (lower.includes("hr") || lower.includes("employee") || lower.includes("policy")) {
+    return {
+      role: "HR",
+      caps: ["Document Q&A", "Step-by-Step Guides"],
+      tone: "Empathetic",
+      model: "anthropic",
+    };
+  }
+  if (lower.includes("onboard") || lower.includes("setup") || lower.includes("guide")) {
+    return {
+      role: "Operations",
+      caps: ["Step-by-Step Guides", "Document Q&A"],
+      tone: "Friendly & Warm",
+      model: "gemini",
+    };
+  }
+  return {
+    role: "Support",
+    caps: ["Document Q&A", "Polite Escalation"],
+    tone: "Friendly & Warm",
+    model: "gemini",
+  };
+}
+
 export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
+  const [clientIdea, setClientIdea] = useState("");
+  const [autoSuggested, setAutoSuggested] = useState(false);
   const [selectedRole, setSelectedRole] = useState("Support");
   const [selectedCaps, setSelectedCaps] = useState<string[]>(["Document Q&A", "Polite Escalation"]);
   const [selectedTone, setSelectedTone] = useState("Friendly & Warm");
+  const [selectedModel, setSelectedModel] = useState("gemini");
   const [strictFiles, setStrictFiles] = useState(true);
   const [testQuestion, setTestQuestion] = useState("How can you help my clients today?");
   const [testReply, setTestReply] = useState<string | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get("idea") || "";
+        const fromStorage = window.localStorage.getItem("ai_builder_client_idea") || "";
+        const idea = (fromUrl || fromStorage).trim();
+        if (idea) {
+          setClientIdea(idea);
+          const s = suggestFromIdea(idea);
+          setSelectedRole(s.role);
+          setSelectedCaps(s.caps);
+          setSelectedTone(s.tone);
+          setSelectedModel(s.model);
+          setAutoSuggested(true);
+        }
+      } catch {
+        // ignore
+      }
+    });
+  }, []);
+
+  function applySuggestion(idea: string) {
+    setClientIdea(idea);
+    try {
+      window.localStorage.setItem("ai_builder_client_idea", idea);
+    } catch {
+      // ignore
+    }
+    if (idea.trim()) {
+      const s = suggestFromIdea(idea);
+      setSelectedRole(s.role);
+      setSelectedCaps(s.caps);
+      setSelectedTone(s.tone);
+      setSelectedModel(s.model);
+      setAutoSuggested(true);
+    } else {
+      setAutoSuggested(false);
+    }
+  }
 
   function toggleCap(cap: string) {
     setSelectedCaps((prev) =>
@@ -51,10 +143,11 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
   }
 
   function runPreviewTest() {
+    const modelLabel = MODEL_CHOICES.find((m) => m.id === selectedModel)?.name || "Gemini";
     setTestReply(
-      `[${selectedRole} · ${selectedTone}] Hi! I'm ready to help using ${
-        selectedCaps.length ? selectedCaps.join(", ") : "your workspace"
-      }${strictFiles ? " (sticking strictly to your synced files)" : ""}. Ask me anything about "${testQuestion}"!`
+      `Hi! Using ${modelLabel} in a ${selectedTone.toLowerCase()} tone, I can handle ${
+        selectedCaps.length ? selectedCaps.join(", ") : "your questions"
+      }${strictFiles ? " grounded strictly in your synced Knowledge Base files" : ""}. Here is a quick answer to "${testQuestion}".`
     );
   }
 
@@ -68,10 +161,10 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
           <div>
             <h2 className="text-base font-bold text-[#1E1B2E] dark:text-white flex items-center gap-2">
               <GitMerge className="h-4 w-4 text-pink-600" />
-              Capability Blocks &amp; Merge Studio
+              Capability Blocks, AI Model &amp; Merge Studio
             </h2>
             <p className="text-xs text-slate-600 dark:text-zinc-400">
-              Select a role, capabilities, and tone—then click Merge to create your AI helper.
+              Auto-suggested from your idea—adjust role, AI model, and tone, then click Merge.
             </p>
           </div>
           <Link
@@ -82,6 +175,26 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
             <GitMerge className="h-3.5 w-3.5" />
             Merge &amp; Create Helper
           </Link>
+        </div>
+
+        {/* Client Idea Auto-Suggest Banner */}
+        <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0 text-xs font-bold text-orange-700">
+            <Lightbulb className="h-4 w-4 text-orange-500" />
+            Client Idea:
+          </div>
+          <input
+            type="text"
+            value={clientIdea}
+            onChange={(e) => applySuggestion(e.target.value)}
+            placeholder="Describe your goal (e.g., Support helper for onboarding PDFs, Sales guide for pricing)..."
+            className="flex-1 rounded-xl border border-[#FFE4D6] bg-white px-3 py-1.5 text-xs text-[#1E1B2E] focus:border-orange-400 focus:outline-none"
+          />
+          {autoSuggested && (
+            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 shrink-0">
+              Auto-Suggested ✓
+            </span>
+          )}
         </div>
 
         {/* Role Blocks */}
@@ -105,6 +218,40 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
               </button>
             );
           })}
+        </div>
+
+        {/* Connect AI Model Row with Real Brand Icons */}
+        <div className="space-y-2">
+          <p className="text-xs font-bold text-[#1E1B2E] dark:text-white">
+            Select AI Model to Merge
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {MODEL_CHOICES.map((m) => {
+              const Icon = m.Icon;
+              const active = selectedModel === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setSelectedModel(m.id)}
+                  className={cn(
+                    "rounded-2xl border p-3 flex items-center gap-3 text-left transition-all cursor-pointer",
+                    active
+                      ? "border-orange-400 bg-[#FFF7ED] shadow-2xs"
+                      : "border-[#FFE4D6] bg-white hover:bg-[#FFFBF9]"
+                  )}
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white border border-[#FFE4D6]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#1E1B2E] truncate">{m.name}</p>
+                    <p className="text-[10px] text-slate-500">{m.tag}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Capabilities & Tone Sub-Settings */}
@@ -171,15 +318,16 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
           </div>
         </div>
 
-        {/* Live Agent Test Sub-Panel */}
+        {/* Realistic Live Chat Test Preview */}
         <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold text-[#1E1B2E] flex items-center gap-1.5">
               <MessageSquare className="h-3.5 w-3.5 text-orange-500" />
-              Live Helper Preview Test
+              Quick Test Preview
             </p>
-            <span className="text-[11px] text-slate-500">Try how your merged settings sound</span>
+            <span className="text-[11px] text-slate-500">Preview replies before publishing</span>
           </div>
+
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
@@ -196,11 +344,25 @@ export function AIBuilderStudio({ initialAgents }: AIBuilderStudioProps) {
               Test Reply
             </button>
           </div>
-          {testReply && (
-            <div className="rounded-xl border border-pink-200 bg-white p-3 text-xs text-[#1E1B2E]">
-              {testReply}
+
+          <div className="rounded-2xl border border-[#FFE4D6] bg-white p-4 space-y-2.5">
+            <div className="flex justify-end">
+              <div className="rounded-2xl rounded-tr-sm bg-[#FFF7ED] border border-[#FFE4D6] px-3.5 py-2 text-xs text-[#1E1B2E] max-w-[80%]">
+                {testQuestion}
+              </div>
             </div>
-          )}
+            <div className="flex items-start gap-2.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-white">
+                <Bot className="h-3.5 w-3.5" />
+              </div>
+              <div className="rounded-2xl rounded-tl-sm bg-[#FAF5F2] border border-[#FFE4D6] px-3.5 py-2 text-xs text-[#1E1B2E] max-w-[85%]">
+                {testReply ||
+                  `Ready! Click "Test Reply" to preview how your ${selectedRole} helper responds using ${
+                    MODEL_CHOICES.find((m) => m.id === selectedModel)?.name || "Gemini"
+                  }.`}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

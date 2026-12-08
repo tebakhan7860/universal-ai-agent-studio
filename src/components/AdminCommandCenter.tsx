@@ -335,27 +335,27 @@ export function AdminCommandCenter({
                 </Link>
                 <Link href="/dashboard/knowledge-base" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-orange-50 hover:text-orange-700">
                   <Database className="h-4 w-4 text-orange-500" />
-                  1. Knowledge Base
+                  Knowledge Base
                 </Link>
                 <Link href="/dashboard/agents" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-pink-50 hover:text-pink-700">
                   <Bot className="h-4 w-4 text-pink-500" />
-                  2. AI Agent Builder
+                  AI Agent Builder
                 </Link>
                 <Link href="/dashboard/channels" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-violet-50 hover:text-violet-700">
                   <Share2 className="h-4 w-4 text-violet-500" />
-                  3. Communication Channel
+                  Communication Channels
                 </Link>
                 <Link href="/dashboard/analytics" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-sky-50 hover:text-sky-700">
                   <BarChart3 className="h-4 w-4 text-sky-500" />
-                  4. Reports &amp; Analytics
+                  Reports &amp; Analytics
                 </Link>
                 <Link href="/dashboard/models" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-amber-50 hover:text-amber-700">
                   <Cpu className="h-4 w-4 text-amber-500" />
-                  5. Connect Your LLM Model
+                  Connect LLM Model
                 </Link>
                 <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium hover:bg-emerald-50 hover:text-emerald-700">
                   <LayoutDashboard className="h-4 w-4 text-emerald-500" />
-                  6. Overview
+                  Overview
                 </Link>
                 <Link href="/admin" onClick={() => setDrawerOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl border border-[#F3E8FF] bg-[#F5F3FF] px-3 py-2.5 text-xs font-semibold text-violet-700">
                   <ShieldCheck className="h-4 w-4" />

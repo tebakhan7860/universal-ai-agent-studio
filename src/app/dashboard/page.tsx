@@ -6,7 +6,6 @@ import {
   Cpu,
   Database,
   FolderGit2,
-  Gift,
   Plus,
   Puzzle,
   Share2,
@@ -72,13 +71,13 @@ export default async function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-2">
-            6. Overview
+            Overview
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
             Workspace Overview
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-            Your workspace summary, setup checklist, active helpers, Extensions, and Perks.
+            Track your workspace progress, connected folders, active AI helpers, and channels.
           </p>
         </div>
 
@@ -92,12 +91,12 @@ export default async function DashboardPage() {
             Profile / Portfolio
           </Link>
           <Link
-            href="/dashboard/create"
+            href="/dashboard/knowledge-base"
             prefetch={true}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/15 transition-all"
           >
-            <Plus className="h-4 w-4" />
-            Start Your Journey
+            Next: Client Idea &amp; Knowledge Base
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -119,7 +118,7 @@ export default async function DashboardPage() {
               prefetch={true}
               className="inline-flex items-center gap-1.5 rounded-xl bg-brand-gradient hover:opacity-95 px-4 py-2 text-xs font-semibold text-white transition-all"
             >
-              Next Step
+              Next
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -127,26 +126,26 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {[
               {
-                pill: "Step 1: Knowledge Base",
+                pill: "Knowledge Base",
                 title: "Organize Client Files",
                 done: hasDrive,
-                desc: "Keep client folders & Docs neatly synced.",
+                desc: "Enter your client idea and keep folders neatly synced.",
                 href: "/api/google/auth?returnTo=/dashboard/knowledge-base",
                 cta: "Connect Google Drive",
                 external: true,
               },
               {
-                pill: "Step 2: Connect AI",
+                pill: "Connect AI",
                 title: "Connect Your LLM Model",
                 done: hasKey,
-                desc: "Pick Gemini, Groq, or OpenAI in clicks.",
+                desc: "Pick Gemini, Groq, OpenAI, or Claude in clicks.",
                 href: "/dashboard/models",
                 cta: "Connect Model",
                 external: false,
               },
               {
-                pill: "Step 3: Launch",
-                title: "AI Agent Builder",
+                pill: "Agent Builder",
+                title: "Merge & Test Helper",
                 done: hasAgent,
                 desc: "Merge your files and role into a smart helper.",
                 href: "/dashboard/agents",
@@ -202,7 +201,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {/* Multi-Color KPI Strip */}
+      {/* Multi-Color Status Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Active Helpers", value: agents.length, icon: Bot, href: "/dashboard/agents", accent: "bg-[#FDF2F8] text-pink-600 border-pink-200" },
@@ -234,10 +233,10 @@ export default async function DashboardPage() {
         })}
       </div>
 
-      {/* Extensions, Claim Offer & Quick Module Shortcuts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Quick Workspace Shortcuts (Extensions + Channels + Analytics) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Link
-          href="/dashboard/channels"
+          href="/dashboard/channels#extensions"
           prefetch={true}
           className="rounded-2xl border border-[#FFE4D6] bg-white hover:border-orange-300 p-4 flex items-center justify-between gap-3 transition-colors"
         >
@@ -256,25 +255,6 @@ export default async function DashboardPage() {
         </Link>
 
         <Link
-          href="/dashboard/create"
-          prefetch={true}
-          className="rounded-2xl border border-pink-200 bg-[#FDF2F8]/50 hover:border-pink-300 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-pink-600 border border-pink-200">
-              <Gift className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#1E1B2E]">Claim Offer</p>
-              <p className="text-[11px] text-slate-600 truncate">Starter helper templates</p>
-            </div>
-          </div>
-          <span className="rounded-full bg-brand-gradient px-2 py-0.5 text-[10px] font-bold text-white shrink-0">
-            Free
-          </span>
-        </Link>
-
-        <Link
           href="/dashboard/channels"
           prefetch={true}
           className="rounded-2xl border border-[#F3E8FF] bg-white hover:border-violet-300 p-4 flex items-center gap-3 transition-colors"
@@ -283,8 +263,8 @@ export default async function DashboardPage() {
             <Share2 className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-[#1E1B2E]">Channels Snapshot</p>
-            <p className="text-[11px] text-slate-500 truncate">W · T · L · T · X · P ready</p>
+            <p className="text-xs font-bold text-[#1E1B2E]">Communication Channels</p>
+            <p className="text-[11px] text-slate-500 truncate">WhatsApp, Telegram, LinkedIn, X, Web</p>
           </div>
         </Link>
 
@@ -298,7 +278,7 @@ export default async function DashboardPage() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#1E1B2E]">Reports &amp; Analytics</p>
-            <p className="text-[11px] text-slate-500 truncate">Charts &amp; top questions</p>
+            <p className="text-[11px] text-slate-500 truncate">Charts &amp; missed-question tips</p>
           </div>
         </Link>
       </div>

@@ -44,6 +44,8 @@ export function ModelsManager({
   const [apiKey, setApiKey] = useState("");
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [fallbackEnabled, setFallbackEnabled] = useState(true);
+  const [fallbackProvider, setFallbackProvider] = useState("groq");
   const [testResult, setTestResult] = useState<{
     type: "ok" | "error";
     text: string;
@@ -145,14 +147,51 @@ export function ModelsManager({
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <div className="border-b border-[#FFE4D6] dark:border-white/10 pb-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF7ED] dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2">
-          5. Connect Your LLM Model
+          Connect LLM Model
         </span>
         <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
           Connect Your LLM Model
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-          Pick Gemini, Groq, OpenAI, or another AI provider and verify your key in one click.
+          Pick Gemini, Groq, OpenAI, or Claude, verify your key, and set a backup model.
         </p>
+      </div>
+
+      {/* Backup / Fallback Model Toggle */}
+      <div className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-white dark:bg-[#111113] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div>
+          <p className="text-xs font-bold text-[#1E1B2E] dark:text-white">
+            Backup / Fallback Model
+          </p>
+          <p className="text-[11px] text-slate-500">
+            Automatically switch to a backup model if your primary provider hits a limit.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <select
+            value={fallbackProvider}
+            onChange={(e) => setFallbackProvider(e.target.value)}
+            disabled={!fallbackEnabled}
+            className="rounded-xl border border-[#FFE4D6] bg-[#FFFBF9] px-3 py-1.5 text-xs font-semibold text-[#1E1B2E] disabled:opacity-50"
+          >
+            <option value="groq">Groq (Fast Backup)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Claude</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setFallbackEnabled((v) => !v)}
+            className={cn(
+              "rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors",
+              fallbackEnabled
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-slate-200 bg-slate-50 text-slate-600"
+            )}
+          >
+            {fallbackEnabled ? "Backup ON" : "Backup OFF"}
+          </button>
+        </div>
       </div>
 
       {/* Add New Model Key Form */}
