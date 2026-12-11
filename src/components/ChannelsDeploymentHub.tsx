@@ -13,11 +13,15 @@ import {
   Plus,
   Puzzle,
   Share2,
+  SlidersHorizontal,
+  Webhook,
+  X,
 } from "lucide-react";
 import type { Agent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useToast } from "./ToastProvider";
 import {
+  GoogleDriveIcon,
   LinkedInIcon,
   TelegramIcon,
   WhatsAppIcon,
@@ -29,6 +33,22 @@ interface ChannelsDeploymentHubProps {
   appUrl: string;
 }
 
+const INSTALLED_EXTENSIONS = [
+  { id: "drive", name: "Google Drive Sync", desc: "Sync folders, Docs, and Sheets automatically.", status: "Active", accent: "bg-[#FFF7ED] border-[#FFE4D6] text-orange-600" },
+  { id: "whatsapp-ext", name: "WhatsApp Cloud Helper", desc: "Send approved templates and capture 2-way replies.", status: "Ready", accent: "bg-emerald-50 border-emerald-200 text-emerald-600" },
+  { id: "telegram-ext", name: "Telegram Bot Bridge", desc: "Route group and DM messages straight to your helper.", status: "Ready", accent: "bg-sky-50 border-sky-200 text-sky-600" },
+  { id: "sheets-ext", name: "Google Sheets Lead Sync", desc: "Import prospect rows into Lead Management.", status: "Ready", accent: "bg-emerald-50 border-emerald-200 text-emerald-700" },
+  { id: "webchat-ext", name: "Website Chat Widget", desc: "Embed a branded ivory-sunset chat bubble on any site.", status: "Ready", accent: "bg-[#FDF2F8] border-pink-200 text-pink-600" },
+  { id: "webhook-ext", name: "Instant Lead Webhook", desc: "Capture website forms and external signups in real time.", status: "Ready", accent: "bg-[#F5F3FF] border-[#F3E8FF] text-violet-600" },
+];
+
+const DIRECTORY_APPS = [
+  { name: "HubSpot CRM", category: "CRM", desc: "Sync qualified leads and deal stages automatically." },
+  { name: "Slack Alerts", category: "Team Chat", desc: "Notify your sales team when a hot lead replies." },
+  { name: "Notion Knowledge", category: "Docs", desc: "Import Notion team wikis and product FAQs." },
+  { name: "Zapier & Make", category: "Workflows", desc: "Trigger 5,000+ apps from lead stage changes." },
+];
+
 export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubProps) {
   const { toast } = useToast();
   const router = useRouter();
@@ -38,6 +58,25 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
   const [selectedAgentId, setSelectedAgentId] = useState<string>(agents[0]?.id ?? "");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [localChannelId, setLocalChannelId] = useState<string>("whatsapp");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [extEnabled, setExtEnabled] = useState<Record<string, boolean>>({
+    drive: true,
+    "whatsapp-ext": true,
+    "telegram-ext": true,
+    "sheets-ext": true,
+    "webchat-ext": true,
+    "webhook-ext": true,
+  });
+  const [channelConfigs, setChannelConfigs] = useState<Record<string, string>>({
+    whatsapp: "+1 (555) 234-8910",
+    telegram: "@my_ai_helper_bot",
+    linkedin: "https://linkedin.com/company/your-brand",
+    x: "@yourbrand_ai",
+    webchat: "https://yourwebsite.com",
+    sharelink: "Client Portal Link",
+  });
+  const [customWebhookUrl, setCustomWebhookUrl] = useState("https://hooks.yourcompany.com/lead-events");
+
   const activeChannelId = channelParam || localChannelId;
   function setActiveChannelId(id: string) {
     setLocalChannelId(id);
@@ -72,6 +111,7 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
   window.AIAgentBuilderConfig = {
     agentId: "${selectedAgent?.id || "YOUR_AGENT_ID"}",
     endpoint: "${webhookEndpoint}",
+    domain: "${channelConfigs.webchat}",
     theme: "sunset-ivory"
   };
 </script>
@@ -96,9 +136,10 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
       Icon: WhatsAppIcon,
       iconBg: "bg-emerald-50 border-emerald-200",
       desc: "Connect your WhatsApp Business replies so customers get instant answers.",
+      fieldLabel: "WhatsApp Business Number",
       sampleQuestion: "Hi, what are your support hours?",
       sampleReply: "We are available Mon–Sat, 9 AM to 7 PM! I can also answer questions right here.",
-      value: `POST ${webhookEndpoint}\nContent-Type: application/json\nBody: { "message": "{{whatsapp_text}}" }`,
+      value: `POST ${webhookEndpoint}\nContent-Type: application/json\nNumber: ${channelConfigs.whatsapp}\nBody: { "message": "{{whatsapp_text}}" }`,
       copyLabel: "WhatsApp setup",
     },
     {
@@ -108,9 +149,10 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
       Icon: TelegramIcon,
       iconBg: "bg-sky-50 border-sky-200",
       desc: "Forward Telegram Bot messages directly to your AI helper.",
+      fieldLabel: "Telegram Bot Handle",
       sampleQuestion: "/start Tell me about onboarding",
       sampleReply: "Welcome! Here is the 3-step onboarding checklist from our synced folder.",
-      value: `POST ${webhookEndpoint}\nBody: { "message": "{{telegram_message_text}}" }`,
+      value: `POST ${webhookEndpoint}\nBot: ${channelConfigs.telegram}\nBody: { "message": "{{telegram_message_text}}" }`,
       copyLabel: "Telegram setup",
     },
     {
@@ -120,9 +162,10 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
       Icon: LinkedInIcon,
       iconBg: "bg-blue-50 border-blue-200",
       desc: "Share your direct helper link on your LinkedIn profile or outreach messages.",
+      fieldLabel: "LinkedIn Company / Profile URL",
       sampleQuestion: "Can you share your service overview?",
       sampleReply: "Of course! Here is a quick summary of our services and case studies.",
-      value: `LinkedIn Direct Helper Link:\n${directChatUrl}`,
+      value: `LinkedIn Profile: ${channelConfigs.linkedin}\nDirect Helper Link:\n${directChatUrl}`,
       copyLabel: "LinkedIn link",
     },
     {
@@ -132,9 +175,10 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
       Icon: XSocialIcon,
       iconBg: "bg-slate-100 border-slate-300",
       desc: "Route X direct messages or link your helper right in your X profile bio.",
+      fieldLabel: "X Account Handle",
       sampleQuestion: "Is there a free plan to try?",
       sampleReply: "Yes! You can start free right away using the link in our bio.",
-      value: `X Profile Link:\n${directChatUrl}`,
+      value: `X Handle: ${channelConfigs.x}\nX Profile Link:\n${directChatUrl}`,
       copyLabel: "X link",
     },
     {
@@ -144,6 +188,7 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
       Icon: Globe,
       iconBg: "bg-[#FFF7ED] border-[#FFE4D6] text-orange-600",
       desc: "Embed this floating chat widget on your website or client portal in seconds.",
+      fieldLabel: "Allowed Website Domain",
       sampleQuestion: "Where can I download the product guide?",
       sampleReply: "Here is the direct guide summary from our Knowledge Base.",
       value: widgetSnippet,
@@ -151,14 +196,15 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
     },
     {
       id: "sharelink",
-      title: "Share Link",
+      title: "Public Share Link",
       badge: "1-Click URL",
       Icon: Share2,
       iconBg: "bg-[#F5F3FF] border-[#F3E8FF] text-violet-600",
       desc: "Share a direct link so teammates or clients can chat with this helper right away.",
+      fieldLabel: "Link Title",
       sampleQuestion: "Summarize our Q3 client notes",
       sampleReply: "Sure! Here are the 3 key takeaways from your synced Q3 notes.",
-      value: directChatUrl,
+      value: `${channelConfigs.sharelink}:\n${directChatUrl}`,
       copyLabel: "Share Link",
     },
   ];
@@ -174,33 +220,31 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
             Communication Channels &amp; Extensions
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-[#1E1B2E] dark:text-white">
-            Communication Channels
+            {sectionParam ? "Extensions & Integrations" : "Communication Channels"}
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-            Connect WhatsApp, Telegram, LinkedIn, X, Website Chat, and Share Link with live previews.
+            Connect WhatsApp, Telegram, LinkedIn, X, Website Chat, and Public Share Link with live previews.
           </p>
-          {sectionParam && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {[
-                { id: "installed", label: "Installed Extensions" },
-                { id: "directory", label: "App Directory" },
-                { id: "custom", label: "Custom Integrations" },
-              ].map((ext) => (
-                <Link
-                  key={ext.id}
-                  href={`/dashboard/channels?section=${ext.id}#extensions`}
-                  className={cn(
-                    "rounded-xl border px-3 py-1.5 text-xs font-semibold",
-                    sectionParam === ext.id
-                      ? "border-transparent bg-brand-gradient text-white"
-                      : "border-[#FFE4D6] bg-white text-slate-700 hover:bg-orange-50"
-                  )}
-                >
-                  {ext.label}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { id: "installed", label: "Installed Extensions" },
+              { id: "directory", label: "App Directory" },
+              { id: "custom", label: "Custom Integrations" },
+            ].map((ext) => (
+              <Link
+                key={ext.id}
+                href={`/dashboard/channels?section=${ext.id}#extensions`}
+                className={cn(
+                  "rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
+                  sectionParam === ext.id
+                    ? "border-transparent bg-brand-gradient text-white shadow-xs"
+                    : "border-[#FFE4D6] bg-white text-slate-700 hover:bg-orange-50"
+                )}
+              >
+                {ext.label}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <Link
@@ -212,6 +256,120 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
           New AI Helper
         </Link>
       </div>
+
+      {/* Extensions Panel when opened from Extensions sidebar */}
+      {sectionParam === "installed" && (
+        <div className="rounded-3xl border border-[#FFE4D6] bg-white p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-[#1E1B2E]">Installed Extensions (6 Ready)</h2>
+              <p className="text-xs text-slate-500">Toggle extensions on or off for your workspace.</p>
+            </div>
+            <Link href="/dashboard/channels" className="text-xs font-semibold text-orange-600 hover:underline">
+              Back to Channels
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {INSTALLED_EXTENSIONS.map((ext) => {
+              const enabled = extEnabled[ext.id];
+              return (
+                <div
+                  key={ext.id}
+                  className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={cn("inline-flex h-8 w-8 items-center justify-center rounded-xl border", ext.accent)}>
+                      {ext.id === "drive" ? <GoogleDriveIcon className="h-4 w-4" /> : <Puzzle className="h-4 w-4" />}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setExtEnabled((prev) => ({ ...prev, [ext.id]: !prev[ext.id] }))}
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-[10px] font-bold border cursor-pointer",
+                        enabled
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                          : "bg-white border-slate-200 text-slate-500"
+                      )}
+                    >
+                      {enabled ? "✓ Enabled" : "Paused"}
+                    </button>
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#1E1B2E]">{ext.name}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{ext.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {sectionParam === "directory" && (
+        <div className="rounded-3xl border border-[#F3E8FF] bg-white p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-[#1E1B2E]">App Directory</h2>
+              <p className="text-xs text-slate-500">Connect popular business apps with zero setup friction.</p>
+            </div>
+            <Link href="/dashboard/channels" className="text-xs font-semibold text-violet-600 hover:underline">
+              Back to Channels
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {DIRECTORY_APPS.map((app) => (
+              <div key={app.name} className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <span className="rounded-full bg-[#FDF2F8] border border-pink-200 px-2 py-0.5 text-[10px] font-bold text-pink-700">
+                    {app.category}
+                  </span>
+                  <p className="mt-2 text-xs font-bold text-[#1E1B2E]">{app.name}</p>
+                  <p className="text-[11px] text-slate-500 mt-1">{app.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toast({ type: "success", title: `${app.name} added to preview queue` })}
+                  className="w-full rounded-xl border border-[#FFE4D6] bg-white hover:bg-orange-50 py-1.5 text-xs font-semibold text-[#1E1B2E] cursor-pointer"
+                >
+                  Connect App
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {sectionParam === "custom" && (
+        <div className="rounded-3xl border border-[#FFE4D6] bg-white p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-[#1E1B2E] flex items-center gap-2">
+                <Webhook className="h-4 w-4 text-orange-600" />
+                Custom Integrations &amp; Webhooks
+              </h2>
+              <p className="text-xs text-slate-500">Route events from any custom app into your AI helpers or Lead Management.</p>
+            </div>
+            <Link href="/dashboard/channels" className="text-xs font-semibold text-orange-600 hover:underline">
+              Back to Channels
+            </Link>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="url"
+              value={customWebhookUrl}
+              onChange={(e) => setCustomWebhookUrl(e.target.value)}
+              className="flex-1 rounded-xl border border-[#FFE4D6] bg-[#FFFBF9] px-3.5 py-2 text-xs font-mono text-[#1E1B2E]"
+            />
+            <button
+              type="button"
+              onClick={() => toast({ type: "success", title: "Custom webhook endpoint saved" })}
+              className="rounded-xl bg-brand-gradient px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Save Webhook
+            </button>
+          </div>
+        </div>
+      )}
 
       {agents.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#FFE4D6] dark:border-white/15 bg-white dark:bg-[#111113] p-10 text-center space-y-3">
@@ -328,7 +486,16 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFE4D6] bg-[#FFFBF9] hover:bg-orange-50 px-3 py-2 text-xs font-semibold text-[#1E1B2E] cursor-pointer"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-orange-600" />
+                    Configure
+                  </button>
+
                   <button
                     type="button"
                     onClick={() =>
@@ -369,11 +536,27 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
                 </div>
               </div>
 
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold text-slate-600">
+                  {activeChannel.fieldLabel}
+                </label>
+                <input
+                  type="text"
+                  value={channelConfigs[activeChannel.id] ?? ""}
+                  onChange={(e) =>
+                    setChannelConfigs((prev) => ({
+                      ...prev,
+                      [activeChannel.id]: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-[#FFE4D6] bg-[#FFFBF9] px-3.5 py-2 text-xs text-[#1E1B2E] focus:border-orange-400 focus:outline-none"
+                />
+              </div>
+
               <pre className="rounded-2xl border border-[#FFE4D6] dark:border-white/10 bg-[#FFFBF9] dark:bg-[#0c0c0f] p-4 text-[11px] font-mono text-slate-700 dark:text-zinc-300 overflow-x-auto">
                 {activeChannel.value}
               </pre>
 
-              {/* 2-Way Outbound AI + Auto-Reply Toggle & Lead Outreach Link */}
               <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold text-[#1E1B2E]">
@@ -467,6 +650,89 @@ export function ChannelsDeploymentHub({ agents, appUrl }: ChannelsDeploymentHubP
             </div>
           </div>
         </>
+      )}
+
+      {/* Channel Configuration Slide-Over Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div className="fixed inset-0 bg-slate-900/35" onClick={() => setDrawerOpen(false)} />
+          <div className="relative z-10 w-full max-w-md bg-white h-full border-l border-[#FFE4D6] p-6 flex flex-col justify-between shadow-2xl">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-[#FFE4D6] pb-4">
+                <div className="flex items-center gap-2.5">
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl border ${activeChannel.iconBg}`}>
+                    <activeChannel.Icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-[#1E1B2E]">{activeChannel.title} Settings</h3>
+                    <p className="text-[11px] text-slate-500">{activeChannel.badge}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-orange-50 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#1E1B2E] mb-1">
+                    {activeChannel.fieldLabel}
+                  </label>
+                  <input
+                    type="text"
+                    value={channelConfigs[activeChannel.id] ?? ""}
+                    onChange={(e) =>
+                      setChannelConfigs((prev) => ({
+                        ...prev,
+                        [activeChannel.id]: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#FFE4D6] bg-[#FFFBF9] px-3.5 py-2 text-xs text-[#1E1B2E]"
+                  />
+                </div>
+
+                <div className="rounded-2xl border border-[#FFE4D6] bg-[#FFFBF9] p-3.5 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-[#1E1B2E]">Auto-Reply Enabled</p>
+                    <p className="text-[11px] text-slate-500">Let your helper respond automatically.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTwoWayAutoReply((prev) => ({
+                        ...prev,
+                        [activeChannel.id]: !prev[activeChannel.id],
+                      }))
+                    }
+                    className={cn(
+                      "rounded-full px-3 py-1 text-[11px] font-bold border cursor-pointer",
+                      twoWayAutoReply[activeChannel.id]
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                        : "bg-white border-slate-200 text-slate-600"
+                    )}
+                  >
+                    {twoWayAutoReply[activeChannel.id] ? "ON" : "OFF"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                toast({ type: "success", title: `${activeChannel.title} settings updated` });
+              }}
+              className="w-full rounded-xl bg-brand-gradient py-2.5 text-xs font-semibold text-white shadow-sm cursor-pointer"
+            >
+              Save Channel Settings
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

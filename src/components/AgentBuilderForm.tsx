@@ -190,9 +190,9 @@ export function AgentBuilderForm({
       } else {
         setDbTestStatus({
           type: "ok",
-          message: `Connected & pgvector (${data.pgvectorVersion}) ready!`,
+          message: "Connected & storage verified!",
         });
-        toast({ type: "success", title: "PostgreSQL pgvector verified" });
+        toast({ type: "success", title: "Private database connection verified" });
       }
     } catch (err) {
       setDbTestStatus({
@@ -332,7 +332,7 @@ export function AgentBuilderForm({
 
   const steps = [
     { num: 1 as const, title: "Department & Persona" },
-    { num: 2 as const, title: "Model & Vector DB" },
+    { num: 2 as const, title: "Model & Memory" },
     { num: 3 as const, title: "Review & Launch" },
   ];
 
@@ -565,7 +565,7 @@ export function AgentBuilderForm({
               </h2>
               <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-                AES-256-GCM Encrypted
+                Encrypted &amp; Private
               </span>
             </div>
 
@@ -720,7 +720,7 @@ export function AgentBuilderForm({
                     </div>
                     <div>
                       <label className="block text-xs font-medium mb-1.5">
-                        Gemini Embedding Key (for RAG)
+                        Gemini Smart Search Key
                       </label>
                       <input
                         type="password"
@@ -771,7 +771,7 @@ export function AgentBuilderForm({
           <section className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111113] p-6 space-y-4">
             <h2 className="text-sm font-semibold flex items-center gap-2">
               <Database className="h-4 w-4 text-emerald-500" />
-              Vector Memory Database (Default / BYOD)
+              Workspace Memory Storage (Default / Custom)
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -786,13 +786,13 @@ export function AgentBuilderForm({
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold">Default Supabase pgvector</span>
+                  <span className="text-sm font-semibold">Built-in Private Memory</span>
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-300">
                     Free Tier
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Zero setup. RLS-isolated PostgreSQL with HNSW indexing.
+                  Zero setup. Private, isolated cloud storage ready out of the box.
                 </p>
               </button>
 
@@ -870,7 +870,7 @@ export function AgentBuilderForm({
                         className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#09090B] px-3 py-1.5 text-xs font-medium cursor-pointer"
                       >
                         {testingDb && <Loader2 className="h-3 w-3 animate-spin" />}
-                        Verify pgvector
+                        Verify Connection
                       </button>
                     </div>
                     {dbTestStatus && (
@@ -934,7 +934,7 @@ export function AgentBuilderForm({
               </div>
 
               <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] p-4 space-y-1">
-                <span className="text-zinc-500">AI Model &amp; Vector Store</span>
+                <span className="text-zinc-500">AI Model &amp; Memory Storage</span>
                 <p className="text-sm font-semibold">
                   {modelMode === "existing"
                     ? existingModels.find((m) => m.id === selectedModelId)?.label || "Saved Model"
@@ -942,8 +942,8 @@ export function AgentBuilderForm({
                 </p>
                 <p className="text-emerald-500 font-medium">
                   {dbMode === "supabase_default"
-                    ? "Supabase Free Tier pgvector"
-                    : "Custom PostgreSQL pgvector"}
+                    ? "Built-in Private Memory"
+                    : "Custom Private Database"}
                 </p>
               </div>
             </div>

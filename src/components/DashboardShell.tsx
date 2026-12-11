@@ -179,6 +179,20 @@ export function DashboardShell({
       ],
     },
     {
+      id: "leads",
+      label: "Lead Management",
+      href: "/dashboard/leads",
+      icon: Users,
+      iconColor: "text-rose-500",
+      active: pathname.startsWith("/dashboard/leads"),
+      subSections: [
+        { label: "Add & Import Leads", href: "/dashboard/leads?section=import" },
+        { label: "Lead Pipeline", href: "/dashboard/leads?section=pipeline" },
+        { label: "AI Outreach", href: "/dashboard/leads?section=outreach" },
+        { label: "Replies & Follow-Ups", href: "/dashboard/leads?section=replies" },
+      ],
+    },
+    {
       id: "channels",
       label: "Communication Channels",
       href: "/dashboard/channels",
@@ -192,20 +206,6 @@ export function DashboardShell({
         { label: "X", href: "/dashboard/channels?channel=x" },
         { label: "Website Chat", href: "/dashboard/channels?channel=webchat" },
         { label: "Public Share Link", href: "/dashboard/channels?channel=sharelink" },
-      ],
-    },
-    {
-      id: "leads",
-      label: "Lead Management",
-      href: "/dashboard/leads",
-      icon: Users,
-      iconColor: "text-rose-500",
-      active: pathname.startsWith("/dashboard/leads"),
-      subSections: [
-        { label: "Add & Import Leads", href: "/dashboard/leads?section=import" },
-        { label: "Lead Pipeline", href: "/dashboard/leads?section=pipeline" },
-        { label: "AI Outreach", href: "/dashboard/leads?section=outreach" },
-        { label: "Replies & Follow-Ups", href: "/dashboard/leads?section=replies" },
       ],
     },
     {

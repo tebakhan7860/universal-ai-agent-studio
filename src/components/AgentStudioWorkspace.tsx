@@ -702,13 +702,13 @@ export function AgentStudioWorkspace({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium mb-1">Vector Database</label>
+                    <label className="block text-xs font-medium mb-1">Memory Storage</label>
                     <select
                       value={editDbId}
                       onChange={(e) => setEditDbId(e.target.value)}
                       className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#18181B] px-3 py-2 text-xs"
                     >
-                      <option value="">Default Supabase pgvector</option>
+                      <option value="">Built-in Private Memory</option>
                       {savedDatabases.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.label} ({d.vector_table_name})

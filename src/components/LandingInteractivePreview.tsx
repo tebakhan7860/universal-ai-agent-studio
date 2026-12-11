@@ -140,7 +140,7 @@ export function LandingInteractivePreview() {
 
           <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] px-3.5 py-2.5 flex items-center gap-2 text-[11px] text-indigo-700 dark:text-indigo-200">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-            Click either Drive source pill on the left to inspect its retrieved vector chunk.
+            Click either Drive source pill on the left to inspect its matched file section.
           </div>
         </div>
       </div>

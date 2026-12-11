@@ -169,7 +169,7 @@ export function DriveMemoryPanel({
 
       setStatusMsg({
         type: "ok",
-        text: `Attached ${picked.length} Drive source(s). Indexing vectors now...`,
+        text: `Attached ${picked.length} Drive source(s). Reading and organizing files now...`,
       });
 
       await handleSync();
@@ -218,7 +218,7 @@ export function DriveMemoryPanel({
           (sum: number, r: { chunkCount: number }) => sum + (r.chunkCount || 0),
           0
         );
-        const okMsg = `RAG memory synced! Indexed ${totalChunks} searchable vector chunks.`;
+        const okMsg = `Knowledge Base synced! Organized ${totalChunks} searchable sections.`;
         setStatusMsg({ type: "ok", text: okMsg });
         toast({ type: "success", title: "Drive synced", description: okMsg });
       }

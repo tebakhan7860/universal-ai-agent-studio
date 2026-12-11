@@ -418,7 +418,7 @@ export function ModelsManager({
             >
               <span className="text-sm font-bold">{db.label}</span>
               <p className="mt-1 text-xs font-mono text-slate-500">
-                {db.db_type} · {db.vector_table_name}
+                {db.db_type} · Custom Private Storage
               </p>
             </div>
           ))}
